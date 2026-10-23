@@ -1,0 +1,212 @@
+[
+ {
+  "slug": "calypte_anna",
+  "common": "Anna's Hummingbird",
+  "kind": "p",
+  "file": "calypte_anna-p.jpg",
+  "credit": "(c) Rhododendrites, CC BY-SA 4.0",
+  "license_name": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Anna%27s_hummingbird_(41124).jpg"
+ },
+ {
+  "slug": "archilochus_colubris",
+  "common": "Ruby-throated Hummingbird",
+  "kind": "p",
+  "file": "archilochus_colubris-p.jpg",
+  "credit": "(c) Joe Schneid, Louisville, Kentucky, CC BY 3.0",
+  "license_name": "CC BY 3.0",
+  "license_url": "https://creativecommons.org/licenses/by/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Archilochus_colubris_(Male).jpg"
+ },
+ {
+  "slug": "athene_cunicularia",
+  "common": "Burrowing Owl",
+  "kind": "p",
+  "file": "athene_cunicularia-p.jpg",
+  "credit": "(c) travelwayoflife, CC BY-SA 2.0",
+  "license_name": "CC BY-SA 2.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Athene_cunicularia_20110524_02.jpg"
+ },
+ {
+  "slug": "haliaeetus_leucocephalus",
+  "common": "Bald Eagle",
+  "kind": "p",
+  "file": "haliaeetus_leucocephalus-p.jpg",
+  "credit": "(c) Lewis Hulbert, CC BY-SA 4.0",
+  "license_name": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Bald_eagle_at_the_Hawk_Conservancy_Trust_2-2.jpg"
+ },
+ {
+  "slug": "nycticorax_nycticorax",
+  "common": "Black-crowned Night Heron",
+  "kind": "p",
+  "file": "nycticorax_nycticorax-p.jpg",
+  "credit": "(c) Dori, CC BY-SA 3.0 us",
+  "license_name": "CC BY-SA 3.0 us",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0/us/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Black-crowned_Night_Heron_6929.jpg"
+ },
+ {
+  "slug": "setophaga_striata",
+  "common": "Blackpoll Warbler",
+  "kind": "p",
+  "file": "setophaga_striata-p.jpg",
+  "credit": "(c) Rhododendrites, CC BY-SA 4.0",
+  "license_name": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Blackpoll_warbler_in_GWC_(24942).jpg"
+ },
+ {
+  "slug": "buteo_swainsoni",
+  "common": "Swainson's Hawk",
+  "kind": "p",
+  "file": "buteo_swainsoni-p.jpg",
+  "credit": "(c) Calibas, CC BY-SA 3.0",
+  "license_name": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Buteo_swainsoni_(Calibas).jpg"
+ },
+ {
+  "slug": "cistothorus_palustris",
+  "common": "Marsh Wren",
+  "kind": "p",
+  "file": "cistothorus_palustris-p.jpg",
+  "credit": "(c) Rhododendrites, CC BY-SA 4.0",
+  "license_name": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Marsh_wren_at_Hammonasset_Beach_(12893).jpg"
+ },
+ {
+  "slug": "setophaga_pensylvanica",
+  "common": "Chestnut-sided Warbler",
+  "kind": "p",
+  "file": "setophaga_pensylvanica-p.jpg",
+  "credit": "(c) Cephas, CC BY-SA 3.0",
+  "license_name": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Dendroica_pensylvanica_MN2.jpg"
+ },
+ {
+  "slug": "ardea_alba",
+  "common": "Great Egret",
+  "kind": "p",
+  "file": "ardea_alba-p.jpg",
+  "credit": "(c) Laitche, CC BY-SA 4.0",
+  "license_name": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Eastern_great_egret_landing_at_Tenn%C5%8Dji_Park_in_Osaka,_November_2016_-_066.jpg"
+ },
+ {
+  "slug": "aix_galericulata",
+  "common": "Mandarin Duck",
+  "kind": "p",
+  "file": "aix_galericulata-p.jpg",
+  "credit": "(c) Francis C. Franklin, CC BY-SA 3.0",
+  "license_name": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Pair_of_mandarin_ducks.jpg"
+ },
+ {
+  "slug": "fratercula_arctica",
+  "common": "Atlantic Puffin",
+  "kind": "p",
+  "file": "fratercula_arctica-p.jpg",
+  "credit": "(c) Richard Bartz, CC BY-SA 3.0",
+  "license_name": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Papageitaucher_Fratercula_arctica_02.jpg"
+ },
+ {
+  "slug": "pheucticus_ludovicianus",
+  "common": "Rose-breasted Grosbeak",
+  "kind": "p",
+  "file": "pheucticus_ludovicianus-p.jpg",
+  "credit": "(c) Cephas, CC BY-SA 3.0",
+  "license_name": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Pheucticus_ludovicianus_CT3.jpg"
+ },
+ {
+  "slug": "setophaga_coronata",
+  "common": "Yellow-rumped Warbler",
+  "kind": "p",
+  "file": "setophaga_coronata-p.jpg",
+  "credit": "(c) Cephas, CC BY-SA 3.0",
+  "license_name": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Setophaga_coronata_MP.jpg"
+ },
+ {
+  "slug": "strix_varia",
+  "common": "Barred Owl",
+  "kind": "p",
+  "file": "strix_varia-p.jpg",
+  "credit": "(c) Mdf, CC BY-SA 3.0",
+  "license_name": "CC BY-SA 3.0",
+  "license_url": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:Strix-varia-005.jpg"
+ },
+ {
+  "slug": "strix_nebulosa",
+  "common": "Great Gray Owl",
+  "kind": "p",
+  "file": "strix_nebulosa-p.jpg",
+  "credit": "(c) William Crochot (Medium69), CC BY-SA 4.0",
+  "license_name": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Strix_nebulosa_(Chouette_lapone)_-_393.jpg"
+ },
+ {
+  "slug": "baeolophus_bicolor",
+  "common": "Tufted Titmouse",
+  "kind": "p",
+  "file": "baeolophus_bicolor-p.jpg",
+  "credit": "(c) Rhododendrites, CC BY-SA 4.0",
+  "license_name": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Tufted_titmouse_in_Prospect_Park_(53493).jpg"
+ },
+ {
+  "slug": "bartramia_longicauda",
+  "common": "Upland Sandpiper",
+  "kind": "p",
+  "file": "bartramia_longicauda-p.jpg",
+  "credit": "(c) Johnath, CC BY-SA 3.0",
+  "license_name": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:UplandSandpiperOntarioCropped.jpg"
+ },
+ {
+  "slug": "nyctanassa_violacea",
+  "common": "Yellow-crowned Night Heron",
+  "kind": "p",
+  "file": "nyctanassa_violacea-p.jpg",
+  "credit": "(c) Tomascastelazo, CC BY-SA 3.0",
+  "license_name": "CC BY-SA 3.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Yellow_crowned_night_heron_in_la_manzanilla_mexico-1.jpg"
+ },
+ {
+  "slug": "asio_otus",
+  "common": "Long-eared Owl",
+  "kind": "p",
+  "file": "asio_otus-p.jpg",
+  "credit": "(c) Byrdyak, CC BY-SA 4.0",
+  "license_name": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:%D0%94%D0%B2%D1%96_%D1%81%D0%BE%D0%B2%D0%B8_%D0%BD%D0%B0_%D0%B3%D1%96%D0%BB%D1%86%D1%96.jpg"
+ },
+ {
+  "slug": "ara_ararauna",
+  "common": "Blue-and-yellow Macaw",
+  "kind": "p",
+  "file": "ara_ararauna-p.jpg",
+  "credit": "(c) Luc Viatour, CC BY 2.0",
+  "license_name": "CC BY 2.0",
+  "license_url": "https://creativecommons.org/licenses/by/2.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Ara_ararauna_Luc_Viatour.jpg"
+ }
+]
