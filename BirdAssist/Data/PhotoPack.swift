@@ -40,7 +40,7 @@ final class PhotoPack {
     }
 
     private init() {
-        state = Self.isLocal() ? .downloaded : .notDownloaded
+        state = LookFiles.readable() ? .downloaded : .notDownloaded
         Task { await watch() }
         Task { await refresh() }
     }
@@ -60,8 +60,7 @@ final class PhotoPack {
                 let pack = try await AssetPackManager.shared.assetPack(withID: Self.id)
                 bytes = pack.downloadSize > 0 ? pack.downloadSize : bytes
                 try await AssetPackManager.shared.ensureLocalAvailability(of: pack)
-                LookFiles.reset()
-                state = .downloaded
+                state = LookFiles.readable() ? .downloaded : .failed("Downloaded, but the photos couldn’t be opened. Try again.")
             } catch {
                 state = Self.isLocal() ? .downloaded : .failed(Self.explain(error))
             }
@@ -84,7 +83,7 @@ final class PhotoPack {
             switch update {
             case .began: if !isDownloaded { state = .downloading(max(progress, 0)) }
             case .downloading(_, let p): if !isDownloaded { state = .downloading(min(1, max(progress, p.fractionCompleted))) }
-            case .finished: LookFiles.reset(); state = .downloaded
+            case .finished: if LookFiles.readable() { state = .downloaded }
             case .failed(_, let error): if job == nil && !isDownloaded { state = .failed(Self.explain(error)) }
             case .paused: break
             @unknown default: break
@@ -103,31 +102,22 @@ final class PhotoPack {
     }
 }
 
-/// Where a look's file is: in the downloaded pack, or nowhere yet. Safe from any thread.
+/// A look's bytes from the downloaded pack (looks/<id>.jpg), read through AssetPackManager itself: the pack lives in
+/// system-managed storage, so the app doesn't look for the file on disk. Safe from any thread.
 enum LookFiles {
-    private static let lock = NSLock()
-    nonisolated(unsafe) private static var folder: URL??
+    static func reset() {}
 
-    static func reset() { lock.withLock { folder = nil } }
+    static func data(_ look: Look) -> Data? { data(named: look.fileName) }
 
-    /// The pack's looks/ folder on disk, or nil while it isn't downloaded.
-    static var looks: URL? {
-        lock.withLock {
-            if let f = folder { return f }
-            var found: URL?
-            if PhotoPack.isLocal() {
-                // any one photo gives the folder (all 4,637 sit side by side)
-                found = (try? AssetPackManager.shared.url(for: FilePath("looks/" + Catalog.sampleLook)))?.deletingLastPathComponent()
-            }
-            folder = .some(found)
-            return found
+    /// The pack is downloaded and a photo in it can actually be read.
+    static func readable() -> Bool { data(named: Catalog.sampleLook) != nil }
+
+    static func data(named name: String) -> Data? {
+        guard PhotoPack.isLocal() else { return nil }
+        for path in ["looks/" + name, name] {
+            if let d = try? AssetPackManager.shared.contents(at: FilePath(path), searchingInAssetPackWithID: PhotoPack.id), !d.isEmpty { return d }
         }
-    }
-
-    static func url(_ look: Look) -> URL? {
-        guard let dir = looks else { return nil }
-        let url = dir.appending(path: look.fileName)
-        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+        return nil
     }
 }
 
@@ -155,9 +145,10 @@ final class LookLoader: @unchecked Sendable {
         let key = "\(look.url)@\(px)" as NSString
         if let hit = memory.object(forKey: key) { return hit }
         var img: UIImage?
-        if let file = LookFiles.url(look) {
-            img = Self.decode(CGImageSourceCreateWithURL(file as CFURL, nil), px)
-        } else {
+        if let data = LookFiles.data(look) {
+            img = Self.decode(CGImageSourceCreateWithData(data as CFData, nil), px)
+        }
+        if img == nil {
             for s in hi ? [look.hi ?? look.url, look.url] : [look.url, look.hi ?? look.url] {
                 guard let url = URL(string: s) else { continue }
                 if let (data, resp) = try? await session.data(from: url), (resp as? HTTPURLResponse)?.statusCode ?? 200 < 400,
