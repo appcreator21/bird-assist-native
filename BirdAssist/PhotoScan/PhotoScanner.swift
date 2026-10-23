@@ -40,6 +40,7 @@ import UserNotifications
     struct Pending: Codable {
         var kind: String; var from: Date?; var to: Date?; var ids: [String]?
         var total: Int?; var done: Int?               // progress so far, so a resumed scan carries on counting
+        var foundBefore: [String]?                    // species already found when the scan began (for "N new" at the end)
     }
     var hasPending: Bool { pending != nil }
 
@@ -351,16 +352,18 @@ import UserNotifications
             if !self.scanned.contains(a.localIdentifier) && !a.mediaSubtypes.contains(.photoScreenshot) { todo.append(a) }
         }
         // a resumed scan keeps counting from where it stopped
-        let base = resuming?.done ?? 0
+        // (iCloud photos that didn't download are in the list again, so they come off the count already done)
+        let base = max(0, (resuming?.done ?? 0) - (resuming == nil ? 0 : cloudSkipped))
         total = base + todo.count; done = base; stopFlag = false; pausedByIOS = false; problem = nil
-        if resuming == nil { foundBefore = Set(hits.map(\.slug)) }
-        let skippedBefore = resuming == nil ? 0 : cloudSkipped
-        cloudSkipped = skippedBefore
+        foundBefore = resuming?.foundBefore.map(Set.init) ?? (resuming == nil ? Set(hits.map(\.slug)) : foundBefore)
+        let skippedBefore = 0          // tried again in this run, so counted afresh
+        cloudSkipped = 0
         switch scope {
         case .all: pending = Pending(kind: "all")
         case .range(let f, let t): pending = Pending(kind: "range", from: f, to: t)
         case .picked(let ids): pending = Pending(kind: "picked", ids: ids)
         }
+        pending?.foundBefore = Array(foundBefore)
         state = .scanning
         save()
         log("scan \(resuming == nil ? "started" : "resumed"): \(todo.count) photos to look at (access: \(access == .limited ? "limited" : "full"))")
@@ -448,6 +451,7 @@ import UserNotifications
     /// Stop for now but keep the scan pending (iOS ended the background time, or something went wrong): it carries
     /// on from here next time the app opens, or straight away if the app is open.
     private func pause(notify: Bool) {
+        pending?.total = total; pending?.done = done     // so carrying on keeps counting from here
         state = .done
         save()
         log("paused at \(done) of \(total)\(problem.map { ": \($0)" } ?? "")")
