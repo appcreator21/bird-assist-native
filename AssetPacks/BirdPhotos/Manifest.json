@@ -6,5 +6,5 @@
 	"fileSelectors": [
 		{ "directory": "looks" }
 	],
-	"platforms": ["iOS", "macOS"]
+	"platforms": ["iOS"]
 }
