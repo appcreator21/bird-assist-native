@@ -35,6 +35,7 @@ struct PhotoScanView: View {
             .sheet(item: $review) { g in ReviewSheet(group: g) }
             .sheet(item: $pro) { ProView(reason: $0) }
             .onAppear { scanner.checkAccess(); if scanner.lastScan != nil { choice = .new }; recount() }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in scanner.checkAccess(); recount() }
             .onChange(of: from) { _, _ in recount() }
             .onChange(of: to) { _, _ in recount() }
             .photosPicker(isPresented: $showPicker, selection: $picked, maxSelectionCount: nil, selectionBehavior: .ordered, matching: .images, photoLibrary: .shared())
@@ -105,9 +106,11 @@ struct PhotoScanView: View {
                 .background(Color.baSurface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
                 .padding(.top, 6)
 
+                if scanner.access == .limited { limitedCard }
+
                 Button { Haptics.firm(); begin() } label: { Label("Scan", systemImage: "photo.stack") }
                     .buttonStyle(.gold).disabled((choice == .pick && picked.isEmpty) || (choice == .new && counts.new == 0)).padding(.top, 6)
-                Text("You can close this while it looks. Photos never leave your \(Device.name), and photos only in iCloud are skipped.")
+                Text("You can close this while it looks. Photos never leave your \(Device.name). Photos kept in iCloud are downloaded at a small size to look at them.")
                     .font(.system(size: 12)).foregroundStyle(Color.baMuted).multilineTextAlignment(.center)
             }
             .padding(.horizontal, 22).padding(.bottom, 24)
@@ -152,16 +155,82 @@ struct PhotoScanView: View {
     }
 
     private var denied: some View {
-        VStack(spacing: 14) {
-            Spacer()
-            Image(systemName: "photo.badge.exclamationmark").font(.system(size: 44)).foregroundStyle(Color.gold)
-            Text("Photos are off for Bird Assist").font(.serif(26))
-            Text("Allow access in Settings to find the birds in your photos. They stay on your \(Device.name).")
-                .font(.system(size: 15)).foregroundStyle(Color.baMuted).multilineTextAlignment(.center)
-            Button("Open Settings") { if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) } }.buttonStyle(.gold).padding(.top, 8)
-            Spacer()
+        let restricted = scanner.access == .restricted
+        return ScrollView {
+            VStack(spacing: 14) {
+                Image(systemName: "photo.badge.exclamationmark").font(.system(size: 44)).foregroundStyle(Color.gold).padding(.top, 50)
+                Text(restricted ? "Photos are restricted" : "Photos are off for Bird Assist").font(.serif(26)).multilineTextAlignment(.center)
+                Text(restricted
+                     ? "Screen Time or a device profile on this \(Device.name) stops apps from seeing your photos. Whoever manages it can allow Bird Assist."
+                     : "To find the birds in your photos, Bird Assist needs to see them. They’re looked at on your \(Device.name) and never uploaded.")
+                    .font(.system(size: 15)).foregroundStyle(Color.baMuted).multilineTextAlignment(.center)
+                if !restricted {
+                    VStack(alignment: .leading, spacing: 10) {
+                        step(1, "Tap Open Settings below")
+                        step(2, "Tap Photos")
+                        step(3, "Choose Full Access (or Limited Access to pick which photos)")
+                        step(4, "Come back here; the scan is ready")
+                    }
+                    .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+                    .background(Color.baSurface, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                    .padding(.top, 6)
+                    Button { Haptics.tap(); PhotoScanner.openSettings() } label: { Label("Open Settings", systemImage: "gear") }
+                        .buttonStyle(.gold).padding(.top, 8)
+                }
+            }
+            .padding(.horizontal, 28).padding(.bottom, 24)
         }
-        .padding(.horizontal, 28)
+        .scrollIndicators(.hidden)
+    }
+
+    private func step(_ n: Int, _ text: String) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 10) {
+            Text("\(n)").font(.system(size: 13, weight: .bold)).foregroundStyle(Color.baBg)
+                .frame(width: 22, height: 22).background(Color.gold, in: Circle())
+            Text(text).font(.system(size: 15)).foregroundStyle(Color.baInk)
+        }
+    }
+
+    /// "Limited Access": only the photos the person picked can be scanned. Add more here, or allow all in Settings.
+    private var limitedCard: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Label("Bird Assist can see only some of your photos", systemImage: "photo.badge.checkmark")
+                .font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.baInk)
+            Text("You chose Limited Access, so the scan only looks at the \(counts.all.formatted()) photo\(counts.all == 1 ? "" : "s") you’ve shared. Add more, or allow all photos to scan everything.")
+                .font(.system(size: 13)).foregroundStyle(Color.baMuted)
+            HStack(spacing: 10) {
+                Button { Haptics.tap(); scanner.pickMorePhotos { recount() } } label: { Label("Add photos", systemImage: "plus") }
+                    .buttonStyle(.glassCapsule)
+                Button { Haptics.tap(); PhotoScanner.openSettings() } label: { Text("Allow all photos") }
+                    .buttonStyle(.glassCapsule)
+            }
+        }
+        .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color.baSurface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).strokeBorder(Color.gold.opacity(0.35), lineWidth: 1))
+    }
+
+    /// A scan that stopped part way (iOS ended its background time, or something went wrong), with a way to finish it.
+    @ViewBuilder private var pausedCard: some View {
+        if scanner.hasPending && scanner.state == .done {
+            VStack(alignment: .leading, spacing: 8) {
+                Label(scanner.problem == nil ? "Scan paused" : "Scan stopped", systemImage: scanner.problem == nil ? "pause.circle" : "exclamationmark.triangle")
+                    .font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.baInk)
+                Text(scanner.problem ?? "Looked at \(scanner.done.formatted()) of \(scanner.total.formatted()) photos before iOS paused it. Everything found so far is kept.")
+                    .font(.system(size: 13)).foregroundStyle(Color.baMuted)
+                HStack(spacing: 10) {
+                    Button { Haptics.firm(); scanner.carryOn() } label: { Label("Carry on", systemImage: "play.fill") }.buttonStyle(.gold)
+                    Button("Not now") { Haptics.tap(); withAnimation { scanner.dropPending() } }.buttonStyle(.glassCapsule)
+                }
+            }
+            .padding(16).frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color.baSurface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        }
+    }
+
+    private var cloudNote: String? {
+        let n = scanner.cloudSkipped
+        return n > 0 ? "\(n.formatted()) photo\(n == 1 ? "" : "s") in iCloud couldn’t be downloaded. They’ll be looked at next scan; check you’re online." : nil
     }
 
     // MARK: scanning
@@ -238,8 +307,10 @@ struct PhotoScanView: View {
                     Spacer()
                     Image(systemName: "binoculars").font(.system(size: 40)).foregroundStyle(Color.gold)
                     Text("No birds found yet").font(.serif(26))
-                    Text("Bird Assist didn’t find a bird it was sure of in the photos on this \(Device.name). Photos only in iCloud are skipped.")
+                    Text("Bird Assist didn’t find a bird it was sure of in the photos it looked at.")
                         .font(.system(size: 15)).foregroundStyle(Color.baMuted).multilineTextAlignment(.center)
+                    if let cloudNote { Text(cloudNote).font(.system(size: 13)).foregroundStyle(Color.baMuted).multilineTextAlignment(.center) }
+                    pausedCard.padding(.top, 8)
                     Spacer()
                 }
                 .padding(.horizontal, 28)
@@ -251,8 +322,12 @@ struct PhotoScanView: View {
                             Text(new.isEmpty ? "Every one is already on your life list." : "\(new.count) new for your life list. Tap one to check its photos.")
                                 .font(.system(size: 14)).foregroundStyle(Color.baMuted)
                             if let d = scanner.lastScan { Text("Last scan \(d.formatted(.relative(presentation: .named)))").font(.system(size: 12)).foregroundStyle(Color.baMuted.opacity(0.7)) }
+                            if let cloudNote { Text(cloudNote).font(.system(size: 12)).foregroundStyle(Color.baMuted.opacity(0.7)) }
                         }
                         .listRowBackground(Color.clear).listRowInsets(.init(top: 8, leading: 4, bottom: 8, trailing: 4))
+                    }
+                    if scanner.hasPending {
+                        Section { pausedCard }.listRowBackground(Color.clear).listRowInsets(.init(top: 0, leading: 0, bottom: 0, trailing: 0))
                     }
                     if !new.isEmpty {
                         Section("New for your list") { ForEach(new) { row($0) } }
