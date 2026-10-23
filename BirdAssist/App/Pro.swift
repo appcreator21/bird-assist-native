@@ -72,7 +72,7 @@ import StoreKit
     }
 
     enum Reason: Identifiable {
-        case general, lifeList, sound, scans, looks, walks
+        case general, lifeList, sound, scans, walks
         var id: Self { self }
         var title: String {
             switch self {
@@ -80,7 +80,6 @@ import StoreKit
             case .lifeList: "Keep your whole life list"
             case .sound: "Identify birds by sound"
             case .scans: "Keep scanning today"
-            case .looks: "See every look"
             case .walks: "Go on every walk"
             }
         }
@@ -91,12 +90,11 @@ import StoreKit
             case .sound: Pro.shared.soundsLeft == 0 ? "Free includes \(Pro.freeSoundsPerMonth) Sound IDs a month, and this month’s are used. Pro identifies every song and call, offline, from 488 species."
                 : "Sound ID is on this \(Device.name) and works offline. Record a song or a call and see which of 488 species it is."
             case .scans: "Free includes \(Pro.freeScansPerDay) photo IDs a day, and today’s are used. They come back at midnight."
-            case .looks: "Pro shows every photo of each bird, 4,637 in all, so you can compare more than one look."
             case .walks: "Free includes \(Pro.freeWalks) bird walks, and they’re used. Pro keeps every walk you go on, with its route, birds and trip card."
             }
         }
         var symbol: String {
-            switch self { case .general: ""; case .lifeList: "list.bullet.rectangle"; case .sound: "waveform"; case .scans: "camera.viewfinder"; case .looks: "photo.stack"; case .walks: "figure.walk" }
+            switch self { case .general: ""; case .lifeList: "list.bullet.rectangle"; case .sound: "waveform"; case .scans: "camera.viewfinder"; case .walks: "figure.walk" }
         }
     }
 }
@@ -129,7 +127,6 @@ struct ProView: View {
                     feature("camera.viewfinder", "Unlimited photo IDs (free: \(Pro.freeScansPerDay) a day)")
                     feature("list.bullet", "Life list with no limit (free: \(Pro.freeLifeList) birds)")
                     feature("figure.walk", "Unlimited bird walks (free: \(Pro.freeWalks))")
-                    feature("photo.stack", "Every look of every bird")
                 }
                 .padding(18)
                 .background(Color.baSurface, in: RoundedRectangle(cornerRadius: 20, style: .continuous))

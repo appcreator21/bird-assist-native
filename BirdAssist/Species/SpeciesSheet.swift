@@ -12,10 +12,8 @@ struct SpeciesSheet: View {
     @State private var doc: Doc?
     @State private var pro: Pro.Reason?
 
+    /// Every look, free and Pro alike (from the photo download, or over the network until then).
     private var looks: [Look] { Catalog.shared.looks(species.slug) }
-    static let freeLooks = 2
-    /// Free shows the main photo and the first two looks; the rest are Pro.
-    private func isLocked(_ i: Int) -> Bool { !Pro.shared.isPro && i >= Self.freeLooks }
     private var entry: LifeEntry? { life.first { $0.slug == species.slug } }
 
     struct Doc: Identifiable { let id: String; let title: String }
@@ -67,21 +65,7 @@ struct SpeciesSheet: View {
         TabView(selection: $page) {
             photoPage(credit: species.credit, kind: nil) { BirdImage(path: species.img) }.tag(0)
             ForEach(Array(looks.enumerated()), id: \.offset) { i, look in
-                if isLocked(i) {
-                    Color.baSurface
-                        .overlay { LookPhoto(look: look, hi: false).blur(radius: 24) }.clipped()
-                        .overlay {
-                            VStack(spacing: 10) {
-                                Image(systemName: "lock.fill").font(.system(size: 24, weight: .semibold))
-                                Text("\(looks.count - Self.freeLooks) more look\(looks.count - Self.freeLooks == 1 ? "" : "s") of this bird").font(.system(size: 16, weight: .semibold))
-                                Button("See them with Pro") { Haptics.tap(); pro = .looks }.font(.system(size: 15, weight: .bold)).foregroundStyle(Color.gold)
-                            }
-                            .foregroundStyle(.white).shadow(color: .black.opacity(0.5), radius: 6)
-                        }
-                        .tag(i + 1)
-                } else {
-                    photoPage(credit: look.credit, kind: nil) { LookPhoto(look: look, hi: true) }.tag(i + 1)
-                }
+                photoPage(credit: look.credit, kind: nil) { LookPhoto(look: look, hi: true) }.tag(i + 1)
             }
         }
         .tabViewStyle(.page(indexDisplayMode: looks.isEmpty ? .never : .automatic))
@@ -160,24 +144,18 @@ struct SpeciesSheet: View {
                 ForEach(Array(looks.enumerated()), id: \.offset) { i, look in
                     Button {
                         Haptics.tap()
-                        if isLocked(i) { pro = .looks } else { withAnimation { page = i + 1; reader.scrollTo("top", anchor: .top) } }
+                        withAnimation { page = i + 1; reader.scrollTo("top", anchor: .top) }
                     } label: {
                         Color.baSurface
                             .aspectRatio(1, contentMode: .fit)
-                            .overlay { LookPhoto(look: look, hi: false).blur(radius: isLocked(i) ? 12 : 0) }
-                            .overlay { if isLocked(i) { Image(systemName: "lock.fill").font(.system(size: 16, weight: .semibold)).foregroundStyle(.white).shadow(radius: 4) } }
+                            .overlay { LookPhoto(look: look, hi: false) }
                             .clipShape(RoundedRectangle(cornerRadius: 10, style: .continuous))
                     }
                     .buttonStyle(.pressable)
                 }
             }
             .padding(.horizontal, 16)
-            if !Pro.shared.isPro && looks.count > Self.freeLooks {
-                Button { Haptics.tap(); pro = .looks } label: {
-                    Text("See all \(looks.count) looks of this bird with Pro").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.gold)
-                }
-                .padding(.horizontal, 20)
-            }
+            PhotoPackCard().padding(.horizontal, 16).padding(.top, 4)
         }
     }
 
@@ -199,20 +177,6 @@ struct SpeciesSheet: View {
     static func niceDay(_ key: String) -> String {
         let f = DateFormatter(); f.dateFormat = "yyyy-MM-dd"
         return f.date(from: key)?.formatted(.dateTime.month(.abbreviated).day().year()) ?? key
-    }
-}
-
-/// A More looks photo from Media.bundle: full size in the gallery, small in the grid.
-struct LookPhoto: View {
-    let look: Look
-    let hi: Bool
-
-    var body: some View {
-        if let img = Catalog.shared.image(look.file, maxPixels: hi ? 1400 : 420) {
-            Image(uiImage: img).resizable().scaledToFill()
-        } else {
-            Image(systemName: "photo").foregroundStyle(Color.baMuted)
-        }
     }
 }
 

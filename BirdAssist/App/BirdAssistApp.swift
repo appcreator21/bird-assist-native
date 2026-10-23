@@ -18,7 +18,8 @@ struct BirdAssistApp: App {
                 .environment(app)
                 .preferredColorScheme(.dark)
                 .tint(.gold)
-                .task { Store.shared.start(); BirdModels.shared.warmUp(); if Pro.shared.isPro { SoundID.shared.warmUp() }; WalkTracker.shared.restore() }
+                .task { Store.shared.start(); BirdModels.shared.warmUp(); if Pro.shared.isPro { SoundID.shared.warmUp() }; WalkTracker.shared.restore()
+                       Catalog.shared.warmThumbnails(); PhotoPack.shared.resumeIfWanted() }
         }
         .modelContainer(Self.container)
         .commands { BirdCommands(app: app) }

@@ -25,5 +25,11 @@
 	<array>
 		<string>com.matthuber.birdassist.app.photoscan.*</string>
 	</array>
+	<key>BAAppGroupID</key>
+	<string>group.com.matthuber.birdassist</string>
+	<key>BAHasManagedAssetPacks</key>
+	<true/>
+	<key>BAUsesAppleHosting</key>
+	<true/>
 </dict>
 </plist>

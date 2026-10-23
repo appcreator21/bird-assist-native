@@ -8,6 +8,7 @@
 
 /* Begin PBXBuildFile section */
 		BB0000000000000000000010 /* BirdAssistWidgets.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = BB0000000000000000000001 /* BirdAssistWidgets.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		BC0000000000000000000010 /* BirdPhotosDownloader.appex in Embed ExtensionKit Extensions */ = {isa = PBXBuildFile; fileRef = BC0000000000000000000001 /* BirdPhotosDownloader.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -17,6 +18,13 @@
 			proxyType = 1;
 			remoteGlobalIDString = BB0000000000000000000004;
 			remoteInfo = BirdAssistWidgets;
+		};
+		BC0000000000000000000012 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BA0000000000000000000009 /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BC0000000000000000000004;
+			remoteInfo = BirdPhotosDownloader;
 		};
 /* End PBXContainerItemProxy section */
 
@@ -32,11 +40,23 @@
 			name = "Embed Foundation Extensions";
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BC0000000000000000000011 /* Embed ExtensionKit Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "$(EXTENSIONS_FOLDER_PATH)";
+			dstSubfolderSpec = 16;
+			files = (
+				BC0000000000000000000010 /* BirdPhotosDownloader.appex in Embed ExtensionKit Extensions */,
+			);
+			name = "Embed ExtensionKit Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		BA0000000000000000000001 /* BirdAssist.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = BirdAssist.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		BB0000000000000000000001 /* BirdAssistWidgets.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = BirdAssistWidgets.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		BC0000000000000000000001 /* BirdPhotosDownloader.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.extensionkit-extension"; includeInIndex = 0; path = BirdPhotosDownloader.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -48,6 +68,11 @@
 		BB0000000000000000000002 /* Widgets */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			path = Widgets;
+			sourceTree = "<group>";
+		};
+		BC0000000000000000000002 /* Downloader */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Downloader;
 			sourceTree = "<group>";
 		};
 /* End PBXFileSystemSynchronizedRootGroup section */
@@ -67,6 +92,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BC0000000000000000000003 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -75,6 +107,7 @@
 			children = (
 				BA0000000000000000000002 /* BirdAssist */,
 				BB0000000000000000000002 /* Widgets */,
+				BC0000000000000000000002 /* Downloader */,
 				BA0000000000000000000005 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -84,6 +117,7 @@
 			children = (
 				BA0000000000000000000001 /* BirdAssist.app */,
 				BB0000000000000000000001 /* BirdAssistWidgets.appex */,
+				BC0000000000000000000001 /* BirdPhotosDownloader.appex */,
 			);
 			name = Products;
 			sourceTree = "<group>";
@@ -99,11 +133,13 @@
 				BA0000000000000000000003 /* Frameworks */,
 				BA0000000000000000000008 /* Resources */,
 				BB0000000000000000000011 /* Embed Foundation Extensions */,
+				BC0000000000000000000011 /* Embed ExtensionKit Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
 				BB0000000000000000000013 /* PBXTargetDependency */,
+				BC0000000000000000000013 /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				BA0000000000000000000002 /* BirdAssist */,
@@ -137,6 +173,28 @@
 			productReference = BB0000000000000000000001 /* BirdAssistWidgets.appex */;
 			productType = "com.apple.product-type.app-extension";
 		};
+		BC0000000000000000000004 /* BirdPhotosDownloader */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BC0000000000000000000007 /* Build configuration list for PBXNativeTarget "BirdPhotosDownloader" */;
+			buildPhases = (
+				BC0000000000000000000005 /* Sources */,
+				BC0000000000000000000003 /* Frameworks */,
+				BC0000000000000000000006 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				BC0000000000000000000002 /* Downloader */,
+			);
+			name = BirdPhotosDownloader;
+			packageProductDependencies = (
+			);
+			productName = BirdPhotosDownloader;
+			productReference = BC0000000000000000000001 /* BirdPhotosDownloader.appex */;
+			productType = "com.apple.product-type.extensionkit-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -151,6 +209,9 @@
 						CreatedOnToolsVersion = 27.1;
 					};
 					BB0000000000000000000004 = {
+						CreatedOnToolsVersion = 27.1;
+					};
+					BC0000000000000000000004 = {
 						CreatedOnToolsVersion = 27.1;
 					};
 				};
@@ -171,6 +232,7 @@
 			targets = (
 				BA0000000000000000000006 /* BirdAssist */,
 				BB0000000000000000000004 /* BirdAssistWidgets */,
+				BC0000000000000000000004 /* BirdPhotosDownloader */,
 			);
 		};
 /* End PBXProject section */
@@ -184,6 +246,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		BB0000000000000000000006 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		BC0000000000000000000006 /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -207,6 +276,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		BC0000000000000000000005 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -214,6 +290,11 @@
 			isa = PBXTargetDependency;
 			target = BB0000000000000000000004 /* BirdAssistWidgets */;
 			targetProxy = BB0000000000000000000012 /* PBXContainerItemProxy */;
+		};
+		BC0000000000000000000013 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BC0000000000000000000004 /* BirdPhotosDownloader */;
+			targetProxy = BC0000000000000000000012 /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -396,6 +477,58 @@
 			};
 			name = Release;
 		};
+		BC0000000000000000000008 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Downloader.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 12;
+				DEVELOPMENT_TEAM = 6FSH756RSG;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DownloaderInfo.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Bird Assist Photos";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.matthuber.birdassist.app.photos;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BC0000000000000000000009 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Downloader.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 12;
+				DEVELOPMENT_TEAM = 6FSH756RSG;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = DownloaderInfo.plist;
+				INFOPLIST_KEY_CFBundleDisplayName = "Bird Assist Photos";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.matthuber.birdassist.app.photos;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SUPPORTED_PLATFORMS = "iphoneos iphonesimulator";
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -422,6 +555,15 @@
 			buildConfigurations = (
 				BB0000000000000000000008 /* Debug */,
 				BB0000000000000000000009 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BC0000000000000000000007 /* Build configuration list for PBXNativeTarget "BirdPhotosDownloader" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BC0000000000000000000008 /* Debug */,
+				BC0000000000000000000009 /* Release */,
 			);
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;

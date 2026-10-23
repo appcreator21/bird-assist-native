@@ -1,7 +1,8 @@
 import SwiftUI
 
 /// First launch: a walkthrough that shows the app doing its thing, one step at a time, with the same haptics the
-/// real screens use. Each page plays its demo, then "Continue" takes you on. Ends with location, then Home.
+/// real screens use. Each page plays its demo, then "Continue" takes you on. Ends with the offer to download every
+/// bird photo for offline use, then location, then Home.
 struct OnboardingView: View {
     let onDone: () -> Void
     @State private var page: Int = {
@@ -12,7 +13,8 @@ struct OnboardingView: View {
     }()
     @State private var ready = false        // the demo on this page has played: Continue appears
 
-    private let pages = 8
+    private let pages = 9
+    private let demos = 7     // pages 0-6 play a demo and share the dots, Skip and Continue
 
     var body: some View {
         ZStack {
@@ -26,18 +28,19 @@ struct OnboardingView: View {
                 case 4: StreakDemoPage(ready: $ready)
                 case 5: PhotoScanDemoPage(ready: $ready)
                 case 6: WalkDemoPage(ready: $ready)
+                case 7: OfflinePhotosPage(onNext: next)
                 default: LocationPage(onDone: finish)
                 }
             }
             .id(page)
             .transition(.asymmetric(insertion: .move(edge: .trailing).combined(with: .opacity), removal: .move(edge: .leading).combined(with: .opacity)))
 
-            if page < pages - 1 {
+            if page < demos {
                 VStack {
                     HStack {
                         dots
                         Spacer()
-                        Button("Skip") { Haptics.tap(); withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { page = pages - 1 } }
+                        Button("Skip") { Haptics.tap(); withAnimation(.spring(response: 0.5, dampingFraction: 0.85)) { page = demos } }
                             .font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.baMuted)
                     }
                     .padding(.horizontal, 24).padding(.top, 12)
@@ -59,7 +62,7 @@ struct OnboardingView: View {
 
     private var dots: some View {
         HStack(spacing: 6) {
-            ForEach(0..<pages - 1, id: \.self) { i in
+            ForEach(0..<demos, id: \.self) { i in
                 Capsule().fill(i == page ? Color.gold : Color.white.opacity(0.18))
                     .frame(width: i == page ? 20 : 7, height: 7)
             }
@@ -551,7 +554,139 @@ private struct WalkDemoPage: View {
     }
 }
 
-// MARK: 8. location, then in
+// MARK: 8. every photo, offline
+
+/// The offer to download all 4,637 More looks photos. Rows of birds drift past while a "no signal" mark shows the
+/// point: the app already identifies birds offline, and with the photos every bird's page does too. Download starts
+/// here and carries on in the background; "Not now" leaves it for Settings.
+private struct OfflinePhotosPage: View {
+    let onNext: () -> Void
+    @State private var shown = false
+    @State private var offline = false
+    private var pack: PhotoPack { PhotoPack.shared }
+    private let rows: [[Species]] = {
+        let birds = Catalog.shared.byCommonness.prefix(60).filter { !$0.slug.hasPrefix("anas_platyrhynchos") }
+        return (0..<3).map { r in stride(from: r, to: birds.count, by: 3).map { birds[$0] } }
+    }()
+
+    var body: some View {
+        VStack(spacing: 0) {
+            Spacer(minLength: 24)
+            ZStack(alignment: .bottom) {
+                VStack(spacing: 10) {
+                    ForEach(0..<rows.count, id: \.self) { r in
+                        Drift(birds: rows[r], speed: r == 1 ? -16 : 12 + Double(r) * 3)
+                    }
+                }
+                .mask(LinearGradient(stops: [.init(color: .clear, location: 0), .init(color: .black, location: 0.12),
+                                             .init(color: .black, location: 0.88), .init(color: .clear, location: 1)],
+                                     startPoint: .leading, endPoint: .trailing))
+                .opacity(shown ? 1 : 0).scaleEffect(shown ? 1 : 0.94)
+
+                signal.offset(y: 22)
+            }
+            .frame(height: 330)
+            .padding(.bottom, 44)
+
+            Caption(eyebrow: "Offline", title: "Every bird, even with no signal.",
+                    text: "Photo ID and Sound ID already work offline. Download all \(PhotoPack.photoCount.formatted()) photos of \(PhotoPack.birdCount) birds, with males, females and juveniles, and every bird’s page works offline too.")
+            Spacer(minLength: 16)
+            actions
+                .frame(maxWidth: 480)
+                .padding(.horizontal, 24).padding(.bottom, 20)
+        }
+        .animation(.spring(response: 0.45, dampingFraction: 0.85), value: pack.state)
+        .task {
+            withAnimation(.spring(response: 0.7, dampingFraction: 0.8)) { shown = true }
+            Haptics.soft()
+            try? await Task.sleep(for: .seconds(1.4))
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.7)) { offline = true }
+            Haptics.pattern([15, 60, 15])
+        }
+    }
+
+    /// Wi-Fi bars that drop to "No signal", while the photos keep showing.
+    private var signal: some View {
+        HStack(spacing: 8) {
+            Image(systemName: offline ? "airplane" : "wifi")
+                .contentTransition(.symbolEffect(.replace))
+                .font(.system(size: 14, weight: .bold)).foregroundStyle(Color.gold)
+            Text(offline ? "No signal. Still all here." : "Online")
+                .contentTransition(.opacity)
+                .font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.baInk)
+        }
+        .padding(.horizontal, 16).padding(.vertical, 10)
+        .glassEffect(.regular, in: Capsule())
+        .opacity(shown ? 1 : 0)
+    }
+
+    @ViewBuilder private var actions: some View {
+        VStack(spacing: 12) {
+            switch pack.state {
+            case .notDownloaded:
+                Button { Haptics.firm(); pack.download() } label: { Label("Download photos · \(pack.sizeText)", systemImage: "arrow.down.circle.fill") }
+                    .buttonStyle(.gold).keyboardShortcut(.defaultAction)
+                Button("Not now") { Haptics.tap(); onNext() }.font(.system(size: 16, weight: .semibold)).foregroundStyle(Color.baMuted)
+                    .frame(minHeight: 30)
+                Text("Free. Best on Wi-Fi. You can also do this later in Settings.").font(.system(size: 12)).foregroundStyle(Color.baMuted)
+            case .downloading(let p):
+                VStack(spacing: 8) {
+                    HStack {
+                        Text("Downloading photos").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.baInk)
+                        Spacer()
+                        Text("\(Int(p * 100))%").font(.system(size: 14, weight: .semibold, design: .rounded)).foregroundStyle(Color.gold)
+                            .monospacedDigit().contentTransition(.numericText())
+                    }
+                    PackProgressBar(progress: p)
+                }
+                .padding(.horizontal, 6).padding(.bottom, 4)
+                Button { Haptics.firm(); onNext() } label: { Text("Continue") }.buttonStyle(.gold).keyboardShortcut(.defaultAction)
+                Text("It keeps downloading while you use the app.").font(.system(size: 12)).foregroundStyle(Color.baMuted)
+            case .downloaded:
+                Label("Every photo is on your \(Device.name)", systemImage: "checkmark.circle.fill")
+                    .font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.gold).padding(.bottom, 4)
+                Button { Haptics.firm(); onNext() } label: { Text("Continue") }.buttonStyle(.gold).keyboardShortcut(.defaultAction)
+            case .failed(let why):
+                Text(why).font(.system(size: 14)).foregroundStyle(Color.baMuted).multilineTextAlignment(.center)
+                Button { Haptics.firm(); pack.download() } label: { Text("Try again") }.buttonStyle(.gold)
+                Button("Not now") { Haptics.tap(); onNext() }.font(.system(size: 16, weight: .semibold)).foregroundStyle(Color.baMuted)
+            }
+        }
+        .onChange(of: pack.isDownloaded) { _, done in if done { Haptics.success() } }
+    }
+}
+
+/// One row of bird photos sliding slowly sideways, forever (the row is drawn twice so it loops without a seam).
+private struct Drift: View {
+    let birds: [Species]
+    let speed: Double            // points a second; negative goes right
+    private let tile: CGFloat = 100, gap: CGFloat = 10
+    @State private var start = Date.now
+
+    var body: some View {
+        let width = CGFloat(birds.count) * (tile + gap)
+        // drawn in an overlay so the long row never widens the page
+        Color.clear.frame(maxWidth: .infinity).frame(height: tile).overlay(alignment: .leading) {
+          TimelineView(.animation) { tl in
+            let moved = CGFloat(tl.date.timeIntervalSince(start) * abs(speed)).truncatingRemainder(dividingBy: width)
+            HStack(spacing: gap) {
+                ForEach(0..<birds.count * 2, id: \.self) { i in
+                    let sp = birds[i % birds.count]
+                    Color.baSurface
+                        .overlay { if let img = Catalog.shared.image(sp.img, maxPixels: 300) { Image(uiImage: img).resizable().scaledToFill() } }
+                        .frame(width: tile, height: tile)
+                        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
+                }
+            }
+            .fixedSize()
+            .offset(x: speed > 0 ? -moved : moved - width)
+          }
+        }
+        .clipped()
+    }
+}
+
+// MARK: 9. location, then in
 
 private struct LocationPage: View {
     let onDone: () -> Void

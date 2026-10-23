@@ -19,7 +19,7 @@ final class RangeFilter {
     private init() {
         let media = Bundle.main.url(forResource: "Media", withExtension: "bundle")!
         meta = try? JSONDecoder().decode(Meta.self, from: Data(contentsOf: media.appending(path: "range.json")))
-        table = (try? [UInt8](Data(contentsOf: media.appending(path: "range.bin")))) ?? []
+        table = Catalog.data("range.bin").map { [UInt8]($0) } ?? []   // stored as range.bin.lzfse
     }
 
     /// The cell's row, looked up by its south-west corner, e.g. "32,-112"; nil outside the table.

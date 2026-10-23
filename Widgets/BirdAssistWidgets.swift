@@ -125,7 +125,9 @@ enum Shared {
 
     /// A photo from Media.bundle, decoded small (widgets have a tight memory limit).
     static func image(_ path: String, maxPixels: Int) -> UIImage? {
-        let url = media.appending(path: path.hasPrefix("/") ? String(path.dropFirst()) : path) as CFURL
+        var p = path.hasPrefix("/") ? String(path.dropFirst()) : path
+        if p.hasPrefix("birds/t/") { p = "birds/" + p.dropFirst(8) }   // thumbnails aren't shipped: decode the main photo small
+        let url = media.appending(path: p) as CFURL
         guard let src = CGImageSourceCreateWithURL(url, nil),
               let cg = CGImageSourceCreateThumbnailAtIndex(src, 0, [kCGImageSourceCreateThumbnailFromImageAlways: true,
                                                                    kCGImageSourceCreateThumbnailWithTransform: true,

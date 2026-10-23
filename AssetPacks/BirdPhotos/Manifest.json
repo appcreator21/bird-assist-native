@@ -1,0 +1,10 @@
+{
+	"assetPackID": "BirdPhotos",
+	"downloadPolicy": {
+		"onDemand": {}
+	},
+	"fileSelectors": [
+		{ "directory": "looks" }
+	],
+	"platforms": ["iOS", "macOS"]
+}

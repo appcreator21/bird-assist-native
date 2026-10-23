@@ -3,7 +3,7 @@ import SwiftData
 import StoreKit
 import UserNotifications
 
-/// Settings (gear on Home): Pro and purchases, location, the streak reminder, haptics, life list backup, and the
+/// Settings (gear on Home): Pro and purchases, location, the offline photo download, the streak reminder, haptics, life list backup, and the
 /// credits, privacy and support links App Review asks for. A native grouped list in the app's colours.
 struct SettingsView: View {
     @Environment(\.modelContext) private var ctx
@@ -71,6 +71,8 @@ struct SettingsView: View {
                         }
                     }
                 } header: { Text("Location") } footer: { Text("Used only on this \(Device.name). It is never sent anywhere.") }
+
+                PhotoPackSettings()
 
                 Section {
                     Toggle("Streak reminder", isOn: Binding(get: { !reminderOff }, set: { on in
