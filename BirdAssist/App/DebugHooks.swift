@@ -132,8 +132,14 @@ enum DebugHooks {
         }
         try? ctx.save()
         if mode == "summary" { app.walkSummary = w }
-        let r2 = ImageRenderer(content: TripCard(walk: w)); r2.scale = 3   // the share image, for a look at it
-        if let png = r2.uiImage?.pngData() { try? png.write(to: URL(fileURLWithPath: dir + "/../tripcard.png")) }
+        Task {   // the share image both ways, for a look at it
+            let map = await TripCardMaker.map(w), ref = await TripCardMaker.referencePhotos(w.species.prefix(6).map(\.slug))
+            for p in TripPhotos.allCases {
+                if let png = TripCardMaker.render(w, map: map, photos: p, reference: ref)?.pngData() {
+                    try? png.write(to: URL(fileURLWithPath: dir + "/../tripcard-\(p.rawValue).png"))
+                }
+            }
+        }
         if mode == "folder" { app.showWalks = true }
     }
 

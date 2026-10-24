@@ -14,7 +14,7 @@ struct WalkSummaryView: View {
     @State private var renaming = false
     @State private var newTitle = ""
     @State private var deleting = false
-    @State private var shareImage: Image?
+    @State private var sharing = false
     @State private var species: Species?
 
     private var birds: [(slug: String, count: Int, latest: WalkSighting, lifer: Bool)] { walk.species }
@@ -40,15 +40,16 @@ struct WalkSummaryView: View {
         .overlay { ConfettiView(trigger: confetti).allowsHitTesting(false).ignoresSafeArea() }
         .safeAreaInset(edge: .bottom) { shareBar }
         .sheet(item: $species) { SpeciesSheet(species: $0) }
+        .sheet(isPresented: $sharing) { TripShareSheet(walk: walk) }
         .alert("Name this walk", isPresented: $renaming) {
             TextField("Walk name", text: $newTitle)
-            Button("Save") { let t = newTitle.trimmingCharacters(in: .whitespaces); if !t.isEmpty { walk.title = t; try? ctx.save(); render(); WalkWidgetData.publish() } }
+            Button("Save") { let t = newTitle.trimmingCharacters(in: .whitespaces); if !t.isEmpty { walk.title = t; try? ctx.save(); WalkWidgetData.publish() } }
             Button("Cancel", role: .cancel) {}
         }
         .confirmationDialog("Delete this walk?", isPresented: $deleting, titleVisibility: .visible) {
             Button("Delete walk", role: .destructive) { Haptics.tap(); ctx.delete(walk); try? ctx.save(); WalkWidgetData.publish(); close() }
         } message: { Text("The birds stay on your life list.") }
-        .task { render(); await reveal() }
+        .task { await reveal() }
     }
 
     private func close() { if let onDone { onDone() } else { dismiss() } }
@@ -169,27 +170,12 @@ struct WalkSummaryView: View {
     // MARK: share
 
     private var shareBar: some View {
-        Group {
-            if let shareImage {
-                ShareLink(item: shareImage, preview: SharePreview(walk.title, image: shareImage)) {
-                    Label("Share trip card", systemImage: "square.and.arrow.up")
-                }
-                .buttonStyle(.gold)
-                .simultaneousGesture(TapGesture().onEnded { Haptics.tap() })
-            } else {
-                Button {} label: { ProgressView().tint(.goldInk) }.buttonStyle(.gold).disabled(true)
-            }
-        }
-        .frame(maxWidth: 480)
-        .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 8)
-        .frame(maxWidth: .infinity)
-        .background(LinearGradient(colors: [.baBg.opacity(0), .baBg], startPoint: .top, endPoint: .init(x: 0.5, y: 0.35)))
-    }
-
-    @MainActor private func render() {
-        let r = ImageRenderer(content: TripCard(walk: walk))
-        r.scale = 3                        // 360 x 640 pt -> 1080 x 1920 px, story size
-        if let ui = r.uiImage { shareImage = Image(uiImage: ui) }
+        Button { Haptics.tap(); sharing = true } label: { Label("Share trip card", systemImage: "square.and.arrow.up") }
+            .buttonStyle(.gold)
+            .frame(maxWidth: 480)
+            .padding(.horizontal, 20).padding(.top, 12).padding(.bottom, 8)
+            .frame(maxWidth: .infinity)
+            .background(LinearGradient(colors: [.baBg.opacity(0), .baBg], startPoint: .top, endPoint: .init(x: 0.5, y: 0.35)))
     }
 
     private func reveal() async {
@@ -251,10 +237,14 @@ struct RouteWithBirds: View {
     }
 }
 
-/// The image people share (1080 x 1920): their route, numbers and birds. Only the person's own photos are used, so
-/// nothing needing a credit line ends up in it; a bird heard (or without a photo) gets a plain tile with its name.
+/// The image people share (1080 x 1920): their route on the map, numbers and birds. With `.own` photos a bird heard
+/// (or without a photo) gets a plain tile with its name; with `.reference` each bird has its reference photo and the
+/// photographers are credited at the bottom. The map and photos are gathered first (TripCardMaker).
 struct TripCard: View {
     let walk: Walk
+    var map: WalkSnapshots.Snap? = nil
+    var photos: TripPhotos = .own
+    var reference: [String: TripRefPhoto] = [:]
 
     var body: some View {
         let birds = walk.species
@@ -270,7 +260,11 @@ struct TripCard: View {
                 .lineLimit(2).minimumScaleFactor(0.7).padding(.top, 18)
             if let place = walk.place { Text(place).font(.system(size: 15)).foregroundStyle(Color.baMuted).padding(.top, 2) }
 
-            RouteWithBirds(walk: walk, lineWidth: 4.5, dot: 11).frame(height: 160).padding(.vertical, 18).padding(.horizontal, 8)
+            Group {
+                if let map { TripMap(snap: map) }
+                else { RouteWithBirds(walk: walk, lineWidth: 4.5, dot: 11).frame(height: 140).padding(.horizontal, 8) }
+            }
+            .frame(maxWidth: .infinity).padding(.vertical, 16)
 
             HStack(spacing: 0) {
                 number("\(birds.count)", birds.count == 1 ? "species" : "species")
@@ -290,6 +284,10 @@ struct TripCard: View {
                     .font(.system(size: 12)).foregroundStyle(Color.baMuted).lineLimit(2).padding(.top, 10)
             }
             Spacer(minLength: 0)
+            if !credits.isEmpty {
+                Text("Photos: " + credits.joined(separator: ", ")).font(.system(size: 8.5)).foregroundStyle(Color.baMuted.opacity(0.75))
+                    .lineLimit(3).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
+            }
             Text("Identified with Bird Assist").font(.system(size: 11, weight: .medium)).foregroundStyle(Color.baMuted.opacity(0.8))
                 .frame(maxWidth: .infinity).padding(.bottom, 22).padding(.top, 8)
         }
@@ -304,6 +302,13 @@ struct TripCard: View {
         .environment(\.colorScheme, .dark)
     }
 
+    /// The credits of the reference photos shown (each photographer once).
+    private var credits: [String] {
+        guard photos == .reference else { return [] }
+        var seen = Set<String>()
+        return walk.species.prefix(6).compactMap { reference[$0.slug]?.credit }.filter { seen.insert($0).inserted }
+    }
+
     private func number(_ v: String, _ label: String) -> some View {
         VStack(spacing: 2) {
             Text(v).font(.system(size: 21, weight: .bold, design: .rounded)).foregroundStyle(Color.baInk).lineLimit(1).minimumScaleFactor(0.6)
@@ -314,7 +319,7 @@ struct TripCard: View {
 
     private func tile(_ slug: String, _ s: WalkSighting, lifer: Bool) -> some View {
         ZStack(alignment: .bottomLeading) {
-            if let d = s.photo, let img = UIImage(data: d) {
+            if let img = photos == .reference ? reference[slug]?.image : s.photo.flatMap(UIImage.init(data:)) {
                 Image(uiImage: img).resizable().scaledToFill().frame(width: 96, height: 96).clipped()
                 LinearGradient(colors: [.black.opacity(0.8), .clear], startPoint: .bottom, endPoint: .center)
             } else {

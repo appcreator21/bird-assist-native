@@ -78,9 +78,9 @@ extension Walk {
     struct Snap { let image: UIImage; let route: [CGPoint]; let birds: [CGPoint] }
     private var cache: [String: Snap] = [:]
 
-    func make(_ walk: Walk, size: CGSize) async -> Snap? {
+    func make(_ walk: Walk, size: CGSize, scale: CGFloat? = nil) async -> Snap? {
         let route = walk.route.map(\.coordinate), birds = walk.sightingsWithPlace.compactMap(\.coordinate)
-        let key = "\(walk.id)-\(Int(size.width))x\(Int(size.height))-\(route.count)-\(birds.count)"
+        let key = "\(walk.id)-\(Int(size.width))x\(Int(size.height))@\(scale ?? 0)-\(route.count)-\(birds.count)"
         if let hit = cache[key] { return hit }
         let all = route + birds
         guard !all.isEmpty else { return nil }
@@ -95,6 +95,7 @@ extension Walk {
         let o = MKMapSnapshotter.Options()
         o.mapRect = rect
         o.size = size
+        if let scale { o.scale = scale }   // the share card renders at 3x on every device
         o.traitCollection = UITraitCollection(userInterfaceStyle: .dark)
         o.preferredConfiguration = MKStandardMapConfiguration(elevationStyle: .flat, emphasisStyle: .muted)
         o.pointOfInterestFilter = MKPointOfInterestFilter(including: [.park, .nationalPark, .beach, .campground])
