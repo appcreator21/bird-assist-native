@@ -26,6 +26,7 @@ struct SightingsMapView: View {
     @State private var mapSize: CGSize = .zero
     @State private var placedCamera = false
     @State private var lastPinTap = Date.distantPast
+    @State private var moved = MoveClock()                // when the map last moved (not drawn, so it costs nothing per frame)
     @State private var dropped: Set<UUID> = []           // just added: these drop in
     @Namespace private var mapScope                      // the compass sits with our buttons, not under the search bar
 
@@ -146,6 +147,7 @@ struct SightingsMapView: View {
             .mapStyle(mapLook.style)
             .mapControls { MapCompass().mapControlVisibility(.hidden) }   // ours is with the buttons below
             .onMapCameraChange(frequency: .continuous) { _ in
+                moved.at = .now
                 if placing != nil && !moving { moving = true }
             }
             .onMapCameraChange(frequency: .onEnd) { c in
@@ -155,7 +157,8 @@ struct SightingsMapView: View {
             }
             .onTapGesture {
                 // a tap on the map itself (not on a pin) puts the card and the keyboard away
-                guard Date.now.timeIntervalSince(lastPinTap) > 0.35 else { return }
+                // a drag that ends as a "tap" isn't one: the map moved
+                guard Date.now.timeIntervalSince(lastPinTap) > 0.35, Date.now.timeIntervalSince(moved.at) > 0.3 else { return }
                 if searching { searching = false } else if selected != nil { deselect() }
             }
             .simultaneousGesture(
@@ -612,6 +615,9 @@ struct SightingsMapView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 2.8) { if toast == now { toast = nil } }
     }
 }
+
+/// The last time the map moved. A class, so updating it while the map pans doesn't redraw the screen.
+final class MoveClock { var at = Date.distantPast }
 
 /// A bird you've seen, for search: how many times it is on the map and when it was last seen there.
 struct SeenBird: Identifiable {
