@@ -249,6 +249,7 @@ struct TripCard: View {
     var body: some View {
         let birds = walk.species
         VStack(alignment: .leading, spacing: 0) {
+            VStack(alignment: .leading, spacing: 0) {
             HStack(spacing: 8) {
                 BirdLogo().frame(width: 24, height: 24)
                 Text("Bird Assist").font(.system(size: 14, weight: .bold)).foregroundStyle(Color.baInk)
@@ -257,14 +258,16 @@ struct TripCard: View {
             }
             .padding(.top, 28)
             Text(walk.title).font(.system(size: 34, weight: .semibold, design: .serif)).foregroundStyle(Color.baInk)
-                .lineLimit(2).minimumScaleFactor(0.7).padding(.top, 18)
-            if let place = walk.place { Text(place).font(.system(size: 15)).foregroundStyle(Color.baMuted).padding(.top, 2) }
-
-            Group {
-                if let map { TripMap(snap: map) }
-                else { RouteWithBirds(walk: walk, lineWidth: 4.5, dot: 11).frame(height: 140).padding(.horizontal, 8) }
+                .lineLimit(1).minimumScaleFactor(0.6).padding(.top, 18)   // one line: the route sits just below
+            if let place = walk.place { Text(place).font(.system(size: 15)).foregroundStyle(Color.baMuted).lineLimit(1).padding(.top, 2) }
             }
-            .frame(maxWidth: .infinity).padding(.vertical, 16)
+            .frame(height: TripCardMaker.headerHeight, alignment: .top)
+
+            Group {   // the route is on the map behind; without one, the drawn route stands here
+                if map == nil { RouteWithBirds(walk: walk, lineWidth: 4.5, dot: 11).padding(.horizontal, 8).padding(.vertical, 14) }
+                else { Color.clear }
+            }
+            .frame(maxWidth: .infinity).frame(height: TripCardMaker.routeArea.maxY + 18 - TripCardMaker.headerHeight)
 
             HStack(spacing: 0) {
                 number("\(birds.count)", birds.count == 1 ? "species" : "species")
@@ -273,7 +276,7 @@ struct TripCard: View {
                 number(WalkFormat.miles(walk.meters), "miles")
             }
             .padding(.vertical, 14)
-            .background(Color.white.opacity(0.05), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(Color.baSurface.opacity(0.8), in: RoundedRectangle(cornerRadius: 18, style: .continuous))   // solid enough to read over the map
 
             LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 8), count: 3), spacing: 8) {
                 ForEach(Array(birds.prefix(6).enumerated()), id: \.offset) { _, b in tile(b.slug, b.latest, lifer: b.lifer) }
@@ -284,8 +287,8 @@ struct TripCard: View {
                     .font(.system(size: 12)).foregroundStyle(Color.baMuted).lineLimit(2).padding(.top, 10)
             }
             Spacer(minLength: 0)
-            if !credits.isEmpty {
-                Text("Photos: " + credits.joined(separator: ", ")).font(.system(size: 8.5)).foregroundStyle(Color.baMuted.opacity(0.75))
+            if let fine = finePrint {
+                Text(fine).font(.system(size: 8.5)).foregroundStyle(Color.baMuted.opacity(0.75))
                     .lineLimit(3).fixedSize(horizontal: false, vertical: true).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 8)
             }
             Text("Identified with Bird Assist").font(.system(size: 11, weight: .medium)).foregroundStyle(Color.baMuted.opacity(0.8))
@@ -296,10 +299,17 @@ struct TripCard: View {
         .background {
             ZStack {
                 Color.baBg
+                if let map { TripMap(snap: map).frame(maxHeight: .infinity, alignment: .top) }
                 RadialGradient(colors: [.gold.opacity(0.2), .clear], center: .init(x: 0.85, y: 0.05), startRadius: 0, endRadius: 360)
             }
         }
         .environment(\.colorScheme, .dark)
+    }
+
+    /// Who made the pictures: the reference photos' photographers, and the map.
+    private var finePrint: String? {
+        let parts = (credits.isEmpty ? [] : ["Photos: " + credits.joined(separator: ", ")]) + (map != nil ? ["Map: Apple Maps"] : [])
+        return parts.isEmpty ? nil : parts.joined(separator: ". ")
     }
 
     /// The credits of the reference photos shown (each photographer once).

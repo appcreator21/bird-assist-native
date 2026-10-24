@@ -13,11 +13,15 @@ struct TripRefPhoto { let image: UIImage; let credit: String }
 /// Everything the trip card needs, gathered beforehand: ImageRenderer draws one pass and can't wait on a map or a
 /// download, so the map picture and the reference photos are fetched first.
 enum TripCardMaker {
-    static let mapSize = CGSize(width: 312, height: 152)
+    /// The map fills the top of the card behind the title and fades into the background; the walk sits in `routeArea`,
+    /// the gap between the title and the numbers.
+    static let mapSize = CGSize(width: 360, height: 430)
+    static let routeArea = CGRect(x: 52, y: 116, width: 256, height: 128)
+    static let headerHeight: CGFloat = 104   // logo, title and place, above the route
 
     @MainActor static func map(_ walk: Walk) async -> WalkSnapshots.Snap? {
         guard walk.route.count > 1 || !walk.sightingsWithPlace.isEmpty else { return nil }
-        return await WalkSnapshots.shared.make(walk, size: mapSize, scale: 3)
+        return await WalkSnapshots.shared.make(walk, size: mapSize, scale: 3, fit: routeArea)
     }
 
     /// The card's birds' reference photos: the main photo shipped in the app; if one won't open, the first More looks
@@ -62,14 +66,19 @@ enum TripCardMaker {
     }
 }
 
-/// The walk's map for the card: the Apple Maps picture with the gold route and the birds' spots drawn on it.
+/// The walk's map behind the top of the card: the Apple Maps picture, darker under the title and fading into the
+/// card's background below the route, with the gold route and the birds' spots drawn on it.
 struct TripMap: View {
     let snap: WalkSnapshots.Snap
 
     var body: some View {
         ZStack {
             Image(uiImage: snap.image).resizable()
-            LinearGradient(colors: [.black.opacity(0.2), .clear, .black.opacity(0.3)], startPoint: .top, endPoint: .bottom)
+                .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.42),
+                                             .init(color: .black.opacity(0.3), location: 0.6), .init(color: .clear, location: 0.76)],
+                                     startPoint: .top, endPoint: .bottom))
+            LinearGradient(stops: [.init(color: Color.baBg.opacity(0.85), location: 0), .init(color: Color.baBg.opacity(0.25), location: 0.32),
+                                   .init(color: .clear, location: 0.45)], startPoint: .top, endPoint: .bottom)
             if snap.route.count > 1 {
                 route.stroke(Color.gold.opacity(0.35), style: StrokeStyle(lineWidth: 10, lineCap: .round, lineJoin: .round))
                 route.stroke(LinearGradient.gold, style: StrokeStyle(lineWidth: 4, lineCap: .round, lineJoin: .round))
@@ -85,7 +94,6 @@ struct TripMap: View {
             }
         }
         .frame(width: TripCardMaker.mapSize.width, height: TripCardMaker.mapSize.height)
-        .clipShape(RoundedRectangle(cornerRadius: 18, style: .continuous))
     }
 
     private var route: Path {

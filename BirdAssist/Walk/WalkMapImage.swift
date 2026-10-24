@@ -78,9 +78,10 @@ extension Walk {
     struct Snap { let image: UIImage; let route: [CGPoint]; let birds: [CGPoint] }
     private var cache: [String: Snap] = [:]
 
-    func make(_ walk: Walk, size: CGSize, scale: CGFloat? = nil) async -> Snap? {
+    /// `fit`: where in the picture the walk should sit (the share card keeps it clear of its title); centred otherwise.
+    func make(_ walk: Walk, size: CGSize, scale: CGFloat? = nil, fit: CGRect? = nil) async -> Snap? {
         let route = walk.route.map(\.coordinate), birds = walk.sightingsWithPlace.compactMap(\.coordinate)
-        let key = "\(walk.id)-\(Int(size.width))x\(Int(size.height))@\(scale ?? 0)-\(route.count)-\(birds.count)"
+        let key = "\(walk.id)-\(Int(size.width))x\(Int(size.height))@\(scale ?? 0)-\(fit.map { "\($0)" } ?? "")-\(route.count)-\(birds.count)"
         if let hit = cache[key] { return hit }
         let all = route + birds
         guard !all.isEmpty else { return nil }
@@ -90,7 +91,12 @@ extension Walk {
         for c in all { let p = MKMapPoint(c); rect = rect.union(MKMapRect(x: p.x, y: p.y, width: 0, height: 0)) }
         let minSide = 900 * MKMapPointsPerMeterAtLatitude(all[0].latitude)
         let w = max(rect.width, minSide), h = max(rect.height, minSide)
-        rect = MKMapRect(x: rect.midX - w / 2, y: rect.midY - h / 2, width: w, height: h).insetBy(dx: -w * 0.18, dy: -h * 0.22)
+        if let fit {   // map points per point, so the walk fills `fit` and the map runs on around it
+            let s = max(w / fit.width, h / fit.height)
+            rect = MKMapRect(x: rect.midX - fit.midX * s, y: rect.midY - fit.midY * s, width: size.width * s, height: size.height * s)
+        } else {
+            rect = MKMapRect(x: rect.midX - w / 2, y: rect.midY - h / 2, width: w, height: h).insetBy(dx: -w * 0.18, dy: -h * 0.22)
+        }
 
         let o = MKMapSnapshotter.Options()
         o.mapRect = rect
