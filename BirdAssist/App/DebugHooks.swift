@@ -2,6 +2,7 @@
 import SwiftUI
 import CoreML
 import SwiftData
+import CoreLocation
 
 /// BA_FRAME=1376x1032: the app laid out in a window of that size, scaled to fit the screen, to check landscape iPad
 /// and Mac window layouts in a simulator that can't be turned. The scan and the bird page show inside it too.
@@ -33,13 +34,28 @@ struct DebugFrame: ViewModifier {
 
 /// Debug-only launch hooks for testing in the Simulator (never in a release build):
 ///   BA_OPEN=/path/photo.jpg      opens the photo straight into the crop screen
+///   BA_SEEDMAP=40                puts 40 sample pins on the Map tab (BA_TAB=map to open it)
+///   BA_MAPFILE=/path/x.birdmap   opens a map file as if it came from AirDrop
 ///   BA_SELFTEST=/path/folder     runs every photo in the folder through the Swift pipeline (centre square,
 ///                                no bird finder) and prints top-1 per file, to compare with coreml/c3_verify.py
 enum DebugHooks {
     static func run(_ app: AppModel) {
         let env = ProcessInfo.processInfo.environment
         if let slug = env["BA_SPECIES"], let sp = Catalog.shared[slug] { DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { app.species = sp } }
-        if let tab = env["BA_TAB"] { app.tab = ["sound": .sound, "list": .list][tab] ?? .home }
+        if let tab = env["BA_TAB"] { app.tab = ["sound": .sound, "map": .map, "list": .list][tab] ?? .home }
+        if let n = env["BA_SEEDMAP"].flatMap(Int.init), let ctx = app.debugContext {   // n pins of common birds around the sample park
+            let c = AreaMap.here()
+            for (i, sp) in Catalog.shared.byCommonness.prefix(max(1, n / 2)).enumerated() {
+                for k in 0..<(i % 3 == 0 ? 3 : 1) where i + k < n {
+                    let a = Double((i * 7 + k * 13) % 360) * .pi / 180, r = 0.004 + Double((i * 31 + k * 17) % 100) / 100 * 0.05
+                    ctx.insert(MapSighting(slug: sp.slug, date: .now.addingTimeInterval(-Double(i * 86400 + k * 3600)),
+                                           coordinate: .init(latitude: c.latitude + r * sin(a), longitude: c.longitude + r * cos(a) * 1.3), source: .manual))
+                }
+            }
+            try? ctx.save()
+            UserDefaults.standard.set(true, forKey: "ba_map_intro")
+        }
+        if let file = env["BA_MAPFILE"] { DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { app.tab = .map; app.mapImport = URL(fileURLWithPath: file) } }
         if let path = env["BA_OPEN"], let img = UIImage(contentsOfFile: path) {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) { app.open(img, data: nil, instant: env["BA_QUICK"] != nil) }
         }
@@ -185,7 +201,7 @@ enum DebugHooks {
         var lines: [String] = []
         for (life, walks) in [(true, true), (true, false), (false, true)] {
             let data = try! JSONEncoder().encode(Backup.make(ctx, life: life, walks: walks))
-            let c = try! ModelContainer(for: LifeEntry.self, SightingDay.self, ScanRecord.self, Walk.self, WalkSighting.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+            let c = try! ModelContainer(for: LifeEntry.self, SightingDay.self, ScanRecord.self, Walk.self, WalkSighting.self, MapSighting.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
             let t = ModelContext(c)
             let r = try! Backup.restore(data, into: t), again = try! Backup.restore(data, into: t)
             let ws = (try? t.fetch(FetchDescriptor<Walk>())) ?? []
@@ -198,7 +214,7 @@ enum DebugHooks {
 
     /// Restores a backup file into a throwaway in-memory store and writes what happened next to the file.
     static func restoreTest(_ data: Data, report: String) {
-        let container = try! ModelContainer(for: LifeEntry.self, SightingDay.self, ScanRecord.self, Walk.self, WalkSighting.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
+        let container = try! ModelContainer(for: LifeEntry.self, SightingDay.self, ScanRecord.self, Walk.self, WalkSighting.self, MapSighting.self, configurations: ModelConfiguration(isStoredInMemoryOnly: true))
         let ctx = ModelContext(container)
         let line: String
         do {

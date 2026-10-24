@@ -11,7 +11,7 @@ Bird ID by Photo & Sound
 Alternates: "Identify Birds, Even Offline" · "Name Any Bird, Photo or Song"
 
 ## Promotional text (170, can change any time without review)
-Find every bird you've already photographed: Bird Assist looks through your photo library and builds your life list from it, right on your device.
+New: your own bird map. Every bird you find, pinned right where you saw it. Search the birds you've seen, add sightings anywhere, and take your map with you.
 
 ## Keywords (100, comma-separated, no spaces, don't repeat words from the name or subtitle)
 identifier,birding,birdwatching,life list,song,call,feeder,hawk,owl,hummingbird,warbler,sparrow
@@ -41,6 +41,12 @@ BIRD WALKS
 • Time, distance and species count, live on your Lock Screen and in the Dynamic Island
 • A trip card at the end with your birds and your route, ready to share
 
+YOUR BIRD MAP
+• Every bird you find is pinned right where you saw it, from Photo ID, Sound ID, your walks and your photos
+• Press and hold anywhere to add a sighting, with the date, notes and your own photo
+• Search the birds you've seen and see every place you found them
+• Export your map as a file and open it on another iPhone, iPad or Apple Account
+
 YOUR LIFE LIST
 • Every bird you confirm, kept, with milestones along the way
 • A daily challenge bird, a streak and a monthly checklist of birds near you
@@ -56,13 +62,21 @@ Free includes 4 photo IDs a day, 3 Sound IDs a month, a life list of 10 birds an
 • $2.99 a month, or $19.99 a year with a 7-day free trial, or $39.99 once
 • Payment is charged to your Apple ID. Subscriptions renew automatically unless cancelled at least 24 hours before the end of the current period. Manage or cancel in Settings > Apple ID > Subscriptions.
 
-Privacy: Bird Assist collects no data. Photos, recordings, your location, your walks and your life list stay on your device.
+Privacy: Bird Assist collects no data. Photos, recordings, your location, your walks, your map and your life list stay on your device.
 
 Terms of Use: https://www.apple.com/legal/internet-services/itunes/dev/stdeula/
 Privacy Policy: https://matthuber-bird-assist-app.static.hf.space/privacy.html
 
-## What's New (version 1.0.0)
-First release.
+## What's New (version 1.3.0)
+New: your bird map
+• Every bird you find is pinned right where you saw it. Photo ID, Sound ID, bird walks and the birds found in your photos all add their own pins.
+• Press and hold anywhere on the map to add a sighting, with the date, notes and your own photo.
+• Search the birds you've seen and see every place you found them.
+• Explore, Satellite or Hybrid maps, with your walk routes.
+• Export your map as a file and open it on another iPhone, iPad or Apple Account.
+• Your map stays on your device. Nothing is uploaded.
+
+Also: a cleaner tab bar, with just icons.
 
 ## Category
 Primary: Reference · Secondary: Education
@@ -82,6 +96,8 @@ Bird Assist runs entirely on device and needs no account or sign-in.
 To review Pro, use a Sandbox Apple ID: open Settings (gear on Home) > Get Bird Assist Pro > "Start 7-day free trial". Free users get 4 photo IDs a day and 3 Sound IDs a month (identifications that find no bird don't count), a life list of 10 birds and 3 bird walks. Any bird photo from the library works for testing Photo ID.
 
 Background location: used only during a Bird Walk the user starts (Home > Go on a bird walk > Start walk), to draw the route they walk while the phone is in a pocket. It stops when they end the walk. The blue location indicator shows while it runs, and the walk shows as a Live Activity. Location never leaves the device; it is not sent to any server.
+
+Map tab (new in 1.3.0): shows the reviewer's own sightings as pins; it starts empty. To try it, press and hold anywhere on the map, pick a bird and tap "Pin It". "Export Map…" in the ••• menu shares a .birdmap file through the share sheet; opening that file in Bird Assist imports it. Nothing is uploaded: the file goes only where the user sends it.
 
 Notifications are local only: a streak reminder, a reminder if a walk is left running, and a Saturday walk suggestion. All can be turned off in Settings.
 

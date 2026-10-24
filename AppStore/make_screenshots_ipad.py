@@ -13,6 +13,7 @@ SHOTS = [   # file, headline, line under it
     ("result.png", "Know the bird in a second", "829 species of the United States, identified right on your iPad"),
     ("live.png", "Every bird on your walk", "Your route on the big screen, your birds beside it",
      "Photos: Polinova, Rodney Campbell, Rhododendrites, Charles J. Sharp (CC BY / BY-SA, Wikimedia Commons)"),
+    ("map.png", "Every bird on your map", "Your sightings pinned where you saw them, private to you"),
     ("home.png", "Make birding a daily habit", "Streaks, a daily challenge and the birds near you"),
     ("species.png", "Every bird, in detail", "Photos from every angle, all credited"),
     ("list.png", "Every bird you find, kept", "Your whole life list at a glance"),

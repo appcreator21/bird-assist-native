@@ -177,6 +177,15 @@ struct ScanFlowView: View {
         let walk = WalkTracker.shared.add(slug: slug, kind: session.kind == .sound ? "sound" : "photo",
                                           prob: session.guesses.first { $0.slug == slug }?.prob ?? 0, lifer: isNew,
                                           photo: session.kind == .sound ? nil : session.square?.jpegData(compressionQuality: 0.8))
+        // and onto the map: the walk pins its own birds; otherwise where the photo was taken, or where the phone is now
+        if walk != nil { SightingsMap.syncWalks(ctx) } else {
+            let sound = session.kind == .sound
+            SightingsMap.pinScan(slug: slug, kind: sound ? "sound" : "photo",
+                                 photo: sound ? nil : session.square?.jpegData(compressionQuality: 0.8), photoData: session.data,
+                                 photoCoords: sound ? nil : session.where_.photoCoords,
+                                 live: session.fresh && (sound ? session.live : session.data == nil),   // just recorded, or just taken with the camera
+                                 scanID: session.record?.id, in: ctx)
+        }
         let nth = walk.flatMap { n in let f = NumberFormatter(); f.numberStyle = .ordinal; return f.string(from: n as NSNumber) }
         let onWalk = nth.map { " · \($0) species on your walk" } ?? ""
         if milestone { return ("Milestone: \(n) birds", "Next goal: \(LifeList.next(after: n)) birds" + onWalk + ".", true) }

@@ -12,6 +12,7 @@ SHOTS = [   # file, headline, line under it
     ("02-result.png", "Know the bird\nin a second", "829 species of the United States, identified on your iPhone", "Your photo: kayler09, CC BY 4.0 (iNaturalist)"),
     ("09-scanning.png", "Even distant,\nblurry birds", "Finds the bird in the bushes, zooms in and names it", "Photo © alinamartin, CC BY 4.0 (iNaturalist)"),
     ("10-walk.png", "Every bird\non your walk", "Your route, your birds and a trip card to share", "Photos: Polinova, Rodney Campbell, Rhododendrites, Charles J. Sharp (CC BY / BY-SA, Wikimedia Commons)"),
+    ("11-map.png", "Every bird,\non your map", "Your sightings pinned where you saw them. Private to you"),
     ("07-photo-results.png", "Find the birds\nin your photos", "Build your life list from photos you’ve already taken"),
     ("01-home.png", "Make birding\na daily habit", "Streaks, a daily challenge and the birds near you"),
     ("05-sound.png", "Name the song\nyou hear", "Sound ID for 488 species, in beta"),
