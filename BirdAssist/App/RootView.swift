@@ -282,7 +282,7 @@ private struct TabIcon: View {
     let name: String
     let symbol: String
     init(_ name: String, _ symbol: String) { self.name = name; self.symbol = symbol }
-    var body: some View { Label(name, systemImage: symbol).labelStyle(.iconOnly).accessibilityLabel(name) }
+    var body: some View { Image(systemName: symbol).accessibilityLabel(name) }
 }
 
 /// A photo dropped onto the app (iPad, Mac).
