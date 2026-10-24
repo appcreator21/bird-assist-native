@@ -32,11 +32,11 @@ struct RootView: View {
                 app.tab = new
             } else { app.tab = new }
         })) {
-            Tab("Home", systemImage: "house.fill", value: AppTab.home) { HomeView() }
-            Tab("Photo", systemImage: "camera.fill", value: AppTab.photo) { PhotoTabView() }
-            Tab("Sound", systemImage: "mic.fill", value: AppTab.sound) { SoundTabView() }
-            Tab("Map", systemImage: "map.fill", value: AppTab.map) { SightingsMapView() }
-            Tab("List", systemImage: "list.bullet", value: AppTab.list) { LifeListView() }
+            Tab(value: AppTab.home) { HomeView() } label: { TabIcon("Home", "house.fill") }
+            Tab(value: AppTab.photo) { PhotoTabView() } label: { TabIcon("Photo", "camera.fill") }
+            Tab(value: AppTab.sound) { SoundTabView() } label: { TabIcon("Sound", "mic.fill") }
+            Tab(value: AppTab.map) { SightingsMapView() } label: { TabIcon("Map", "map.fill") }
+            Tab(value: AppTab.list) { LifeListView() } label: { TabIcon("List", "list.bullet") }
         }
         .tint(.gold)
         .modifier(WalkBar(active: WalkTracker.shared.active))
@@ -275,6 +275,14 @@ struct CameraPicker: UIViewControllerRepresentable {
         }
         func imagePickerControllerDidCancel(_ picker: UIImagePickerController) { parent.dismiss() }
     }
+}
+
+/// A tab: just its icon in the bar (no word under it). VoiceOver still reads the name.
+private struct TabIcon: View {
+    let name: String
+    let symbol: String
+    init(_ name: String, _ symbol: String) { self.name = name; self.symbol = symbol }
+    var body: some View { Label(name, systemImage: symbol).labelStyle(.iconOnly).accessibilityLabel(name) }
 }
 
 /// A photo dropped onto the app (iPad, Mac).
