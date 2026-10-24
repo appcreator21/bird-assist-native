@@ -2,7 +2,7 @@ import SwiftUI
 
 /// First launch: a walkthrough that shows the app doing its thing, one step at a time, with the same haptics the
 /// real screens use. Each page plays its demo, then "Continue" takes you on. Ends with the offer to download every
-/// bird photo for offline use, then location, then Home.
+/// bird photo for offline use, then location, then Home. (The bird map has its own page, after walks.)
 struct OnboardingView: View {
     let onDone: () -> Void
     @State private var page: Int = {
@@ -13,8 +13,8 @@ struct OnboardingView: View {
     }()
     @State private var ready = false        // the demo on this page has played: Continue appears
 
-    private let pages = 9
-    private let demos = 7     // pages 0-6 play a demo and share the dots, Skip and Continue
+    private let pages = 10
+    private let demos = 8     // pages 0-7 play a demo and share the dots, Skip and Continue
 
     var body: some View {
         ZStack {
@@ -28,7 +28,8 @@ struct OnboardingView: View {
                 case 4: StreakDemoPage(ready: $ready)
                 case 5: PhotoScanDemoPage(ready: $ready)
                 case 6: WalkDemoPage(ready: $ready)
-                case 7: OfflinePhotosPage(onNext: next)
+                case 7: MapDemoPage(ready: $ready)
+                case 8: OfflinePhotosPage(onNext: next)
                 default: LocationPage(onDone: finish)
                 }
             }
@@ -554,7 +555,108 @@ private struct WalkDemoPage: View {
     }
 }
 
-// MARK: 8. every photo, offline
+// MARK: 8. your bird map
+
+/// Pins land on a map of where you are (or a sample park), the clear search bar types "Blue" and only the blue birds
+/// stay, then the map goes off as a file: the Map tab in a few seconds.
+private struct MapDemoPage: View {
+    @Binding var ready: Bool
+    @AppStorage("ba_map_intro") private var mapIntroSeen = false   // seen here: the Map tab skips its own intro
+    @State private var shown = 0
+    @State private var typed = ""
+    @State private var share = false
+    private let birds: [(Species, CGPoint)] = [
+        ("cardinalis_cardinalis", CGPoint(x: 0.22, y: 0.62)), ("cyanocitta_cristata", CGPoint(x: 0.44, y: 0.42)),
+        ("turdus_migratorius", CGPoint(x: 0.68, y: 0.7)), ("sialia_sialis", CGPoint(x: 0.8, y: 0.38)),
+        ("haliaeetus_leucocephalus", CGPoint(x: 0.3, y: 0.86)),
+    ].compactMap { slug, at in Catalog.shared[slug].map { ($0, at) } }
+
+    var body: some View {
+        VStack(spacing: 22) {
+            Spacer().frame(height: 40)
+            GeometryReader { g in
+                ZStack(alignment: .top) {
+                    RoundedRectangle(cornerRadius: 28, style: .continuous).fill(Color.baSurface)
+                    AreaMap(center: AreaMap.here(), meters: 2400)
+                    Color.black.opacity(0.22)
+                    ForEach(Array(birds.enumerated()), id: \.offset) { i, b in
+                        let match = typed.isEmpty || b.0.common.localizedStandardContains(typed)
+                        VStack(spacing: -1) {
+                            ZStack {
+                                Circle().fill(LinearGradient.gold)
+                                BirdImage(path: b.0.thumb).frame(width: 40, height: 40).clipShape(Circle())
+                            }
+                            .frame(width: 46, height: 46)
+                            PinPoint().fill(Color.goldDeep).frame(width: 12, height: 8)
+                        }
+                        .shadow(color: .black.opacity(0.5), radius: 6, y: 3)
+                        .scaleEffect(shown > i ? (match ? (typed.isEmpty ? 1 : 1.15) : 0.8) : 0.3, anchor: .bottom)
+                        .opacity(shown > i ? (match ? 1 : 0.22) : 0)
+                        .offset(y: shown > i ? 0 : -40)
+                        .position(x: b.1.x * g.size.width, y: b.1.y * g.size.height - 27)
+                        .animation(.spring(response: 0.42, dampingFraction: 0.55), value: shown)
+                        .animation(.spring(response: 0.35, dampingFraction: 0.7), value: typed)
+                    }
+                    // the clear glass search bar, typing on its own
+                    HStack(spacing: 8) {
+                        Image(systemName: "magnifyingglass").font(.system(size: 14, weight: .semibold)).foregroundStyle(Color.baInk.opacity(0.75))
+                        Text(typed.isEmpty ? "Search birds you’ve seen" : typed)
+                            .font(.system(size: 15)).foregroundStyle(typed.isEmpty ? Color.baInk.opacity(0.6) : Color.baInk)
+                        if !typed.isEmpty { Capsule().fill(Color.gold).frame(width: 2, height: 18) }
+                        Spacer()
+                    }
+                    .padding(.horizontal, 14).frame(height: 42)
+                    .glassEffect(.clear.tint(.black.opacity(0.22)), in: Capsule())
+                    .padding(12)
+                    // the map leaving as a file
+                    if share {
+                        HStack(spacing: 10) {
+                            Image(systemName: "map.fill").font(.system(size: 15, weight: .bold)).foregroundStyle(Color.goldInk)
+                                .frame(width: 32, height: 32).background(LinearGradient.gold, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
+                            VStack(alignment: .leading, spacing: 1) {
+                                Text("Bird Assist Map.birdmap").font(.system(size: 13, weight: .semibold)).foregroundStyle(Color.baInk)
+                                Text("Opens on any device or account").font(.system(size: 11)).foregroundStyle(Color.baMuted)
+                            }
+                            Spacer()
+                            Image(systemName: "square.and.arrow.up").font(.system(size: 15, weight: .semibold)).foregroundStyle(Color.gold)
+                        }
+                        .padding(10)
+                        .glassEffect(.regular.tint(.black.opacity(0.3)), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+                        .padding(12)
+                        .frame(maxHeight: .infinity, alignment: .bottom)
+                        .transition(.move(edge: .bottom).combined(with: .opacity))
+                    }
+                }
+                .clipShape(RoundedRectangle(cornerRadius: 28, style: .continuous))
+            }
+            .frame(height: 300)
+            .padding(.horizontal, 24)
+            .frame(maxWidth: 520)
+            Caption(eyebrow: "Your map", title: "Every bird, right where you saw it.",
+                    text: "Your sightings pin themselves to a map of your own. Search the birds you’ve seen, add one anywhere, and take your map to a new device as a file. It stays on your \(Device.name).")
+                .opacity(ready ? 1 : 0)
+            Spacer()
+        }
+        .task {
+            mapIntroSeen = true
+            try? await Task.sleep(for: .seconds(0.4))
+            for i in 1...birds.count {
+                shown = i; Haptics.tap()
+                try? await Task.sleep(for: .milliseconds(300))
+            }
+            try? await Task.sleep(for: .milliseconds(450))
+            for word in ["B", "Bl", "Blu", "Blue"] {
+                typed = word; Haptics.select()
+                try? await Task.sleep(for: .milliseconds(170))
+            }
+            Haptics.success()
+            await play([(0.8, { withAnimation(.spring(response: 0.5, dampingFraction: 0.8)) { share = true }; Haptics.soft() }),
+                        (0.5, { withAnimation { ready = true } })])
+        }
+    }
+}
+
+// MARK: 9. every photo, offline
 
 /// The offer to download all 4,637 More looks photos. Rows of birds drift past while a "no signal" mark shows the
 /// point: the app already identifies birds offline, and with the photos every bird's page does too. Download starts
@@ -686,7 +788,7 @@ private struct Drift: View {
     }
 }
 
-// MARK: 9. location, then in
+// MARK: 10. location, then in
 
 private struct LocationPage: View {
     let onDone: () -> Void
@@ -707,7 +809,7 @@ private struct LocationPage: View {
                     .scaleEffect(shown ? 1 : 0.5)
             }
             .frame(height: 280)
-            Caption(eyebrow: "Near you", title: "See the birds around you.", text: "Your location sharpens IDs and lists what’s being seen near you this month. It never leaves your \(Device.name).")
+            Caption(eyebrow: "Near you", title: "See the birds around you.", text: "Your location sharpens IDs, lists what’s being seen near you this month, and pins each bird on your map. It never leaves your \(Device.name).")
             Spacer()
             VStack(spacing: 12) {
                 Button {

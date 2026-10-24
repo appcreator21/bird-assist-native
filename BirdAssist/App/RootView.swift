@@ -2,7 +2,7 @@ import SwiftUI
 import PhotosUI
 import UniformTypeIdentifiers
 
-/// The Liquid Glass tab bar: Home · Photo · Sound · List. Photo moves the tab bar onto itself and brings up two
+/// The Liquid Glass tab bar: Home · Photo · Sound · Map · List. Photo moves the tab bar onto itself and brings up two
 /// choices (Take Photo / Choose Photo); cancelling moves it back to the page you were on, as in the web app.
 struct RootView: View {
     @Environment(AppModel.self) private var app
@@ -34,6 +34,7 @@ struct RootView: View {
             Tab("Home", systemImage: "house.fill", value: AppTab.home) { HomeView() }
             Tab("Photo", systemImage: "camera.fill", value: AppTab.photo) { PhotoTabView() }
             Tab("Sound", systemImage: "mic.fill", value: AppTab.sound) { SoundTabView() }
+            Tab("Map", systemImage: "map.fill", value: AppTab.map) { SightingsMapView() }
             Tab("List", systemImage: "list.bullet", value: AppTab.list) { LifeListView() }
         }
         .tint(.gold)
@@ -80,8 +81,15 @@ struct RootView: View {
             OnboardingView { withAnimation { onboarded = true } }
         }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in PhotoScanner.shared.resumeIfNeeded() }
-        // widgets and the Control Center button: birdassist://photo, /listen, /photoscan, /list, /species/<slug>
+        // widgets and the Control Center button: birdassist://photo, /listen, /photoscan, /map, /list, /species/<slug>;
+        // and a .birdmap file opened from Files, AirDrop, Messages or Mail
         .onOpenURL { url in
+            if url.isFileURL {
+                app.scan = nil; app.species = nil; app.showPhotoOptions = false; app.showWalk = false; app.showWalks = false; app.walkSummary = nil
+                app.tab = .map
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { app.mapImport = url }
+                return
+            }
             guard url.scheme == "birdassist" else { return }
             app.scan = nil; app.showPhotoOptions = false; app.showWalks = false; app.walkSummary = nil
             if url.host() != "walk" { app.showWalk = false }
@@ -91,6 +99,7 @@ struct RootView: View {
             case "listen": app.tab = .sound
             case "photoscan": app.tab = .home; DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { app.showPhotoScan = true }
             case "list": app.tab = .list
+            case "map": app.tab = .map
             case "walk":   // the Live Activity: birdassist://walk, /walk/photo
                 app.tab = .home
                 if url.lastPathComponent == "photo" && WalkTracker.shared.active { app.showWalk = false; DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { app.walkPhoto() } }

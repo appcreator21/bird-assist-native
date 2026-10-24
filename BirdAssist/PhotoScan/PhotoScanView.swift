@@ -408,6 +408,7 @@ struct PhotoScanView: View {
             if LifeList.addFromPhotos(g.slug, first: g.first, last: g.last, in: ctx) { count += 1 } else { held += 1 }
         }
         try? ctx.save()
+        SightingsMap.pinFromLibrary(chosen, in: ctx)   // the ones with GPS in the photo go on the map too
         StreakReminder.update(ctx); WidgetData.publish(ctx)
         let total = LifeList.count((try? ctx.fetch(FetchDescriptor<LifeEntry>())) ?? [])
         if count > 0 { confetti += 1; Haptics.lifer() }

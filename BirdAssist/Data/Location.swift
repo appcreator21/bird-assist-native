@@ -13,6 +13,7 @@ import Foundation
     private(set) var coords: Coords?
     private(set) var denied = false
     private(set) var placeName: String?         // "Provo, Utah" / "near Moab, Utah"
+    private(set) var fixedAt: Date?             // when `coords` came from a real fix this launch (nil: the rough saved copy)
 
     private let manager = CLLocationManager()
     private var waiting: [(Bool) -> Void] = []
@@ -44,11 +45,17 @@ import Foundation
         }
     }
 
+    /// An exact position from the last couple of minutes, when there is one (the Map pins a bird with it).
+    var freshFix: Coords? { setting == .on && (fixedAt.map { Date.now.timeIntervalSince($0) < 120 } ?? false) ? coords : nil }
+
+    /// Where Location stands with iOS, for screens that explain it (the Map).
+    var authorization: CLAuthorizationStatus { manager.authorizationStatus }
+
     /// Already on from an earlier visit: refresh quietly.
     func refresh() { if setting == .on { turnOn() } }
 
     func turnOff() {
-        setting = .off; coords = nil; placeName = nil
+        setting = .off; coords = nil; placeName = nil; fixedAt = nil
         defaults.set("off", forKey: "ba_loc"); defaults.removeObject(forKey: "ba_home"); defaults.removeObject(forKey: "ba_place")
     }
 
@@ -66,6 +73,7 @@ import Foundation
         let exact = Coords(lat: l.coordinate.latitude, lon: l.coordinate.longitude)
         let rough = Coords(lat: (exact.lat * 10).rounded() / 10, lon: (exact.lon * 10).rounded() / 10)
         coords = exact
+        fixedAt = .now
         placeName = Places.shared.name(near: exact)
         setting = .on
         defaults.set("on", forKey: "ba_loc")

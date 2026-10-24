@@ -14,6 +14,7 @@ Open `BirdAssist.xcodeproj`. Every file under `BirdAssist/` is part of the app a
 | `Photo/` | crop with auto-framing, scanning screen, result |
 | `ML/` | Core ML: photo ID (829 species, T = 0.75) and the bird finder (detect.js port) |
 | `Data/` | `Catalog` (species.json, photos), SwiftData life list / streak days / recent scans |
+| `Map/` | the Map tab: the person's own sightings as pins (`MapSighting`), clusters, search, add/edit/move, `.birdmap` export and import |
 | `Models/` | `.mlpackage` files from `../Bird Assist Commercial/coreml/c2_convert_mac.py` |
 | `Media.bundle/` | species.json, the 829 main bird photos, the tall hero photos. range.bin, photos.json and credits.html are stored LZFSE-compressed (`*.lzfse`, read by `Catalog.data`). Thumbnails are made from the main photos on first launch (Caches/Thumbs). All commercial-use licences, MozJPEG quality 65 |
 | `AssetPacks/BirdPhotos/` | the 4,637 More looks photos (named by iNaturalist photo id; list in photos.json): an optional download, not in the app. See "Offline photos" below |
@@ -57,7 +58,7 @@ iPad App Store screenshots: `AppStore/make_screenshots_ipad.py` from `AppStore/r
 
 ## Offline photos and app size (1.2)
 The app ships one main photo per bird. The 4,637 More looks photos (295 MB) are an Apple-hosted Background Assets
-asset pack, `BirdPhotos`, download policy on demand. Onboarding (page 8) and Settings > Bird photos offer the download;
+asset pack, `BirdPhotos`, download policy on demand. Onboarding (page 9) and Settings > Bird photos offer the download;
 free and Pro both get every photo. Until it is downloaded, each look is shown from iNaturalist (`hi`/`url` in
 photos.json) and kept in a 400 MB URL cache. Code: `Data/PhotoPack.swift`, `App/OfflinePhotos.swift`.
 - Build the pack: `AssetPacks/make_pack.sh` -> `build/BirdPhotos.aar`. Upload it to App Store Connect (Transporter,
@@ -67,3 +68,20 @@ photos.json) and kept in a 400 MB URL cache. Code: `Data/PhotoPack.swift`, `App/
 - The three Core ML models are 8-bit (per-block linear quantization, coremltools 9): photo block 128, sound and finder
   block 32. Against the 16-bit models: photo same top-1 on 100/100 test photos, sound 25/25 recordings, finder found
   the same birds on 100/100 photos. Release app: about 199 MB (was 603 MB).
+
+## Bird map (1.3)
+The Map tab (Home · Photo · Sound · **Map** · List) shows every bird the person has seen, pinned where they saw it.
+Everything stays on the device (SwiftData `MapSighting`, photos as external storage); nothing is uploaded.
+- Pins arrive on their own: "That's my bird" on a scan (a photo's own GPS and date, or the phone's position for a
+  photo just taken or a live recording, only when location is on), every walk bird with a place, and birds added from
+  "Find birds in your photos" that have GPS (one pin per species per ~1 km). Each source is pinned once
+  (`MapSighting.origin`); a deleted auto pin isn't brought back (`ba_map_hidden`).
+- By hand: press and hold the map, or + then move the map under the target. Any of the 829 birds, a date, a note
+  and an optional photo (its GPS and date can set the pin). A bird new to the person can join the life list.
+- The clear glass search bar searches only birds on the life list or the map; picking one shows just its pins.
+- Pins close together on screen are drawn as one stack with a count (grid clustering, `PinCluster`).
+- Export / import: a `.birdmap` file (GeoJSON inside, `com.matthuber.birdassist.map`, declared in
+  `BirdAssistInfo.plist`), shared through the share sheet; opening one from Files, AirDrop, Messages or Mail opens
+  Bird Assist on the Map tab with an import preview. Plain `.geojson` with bird names imports too.
+  Format: [docs/map-file-format.md](docs/map-file-format.md).
+- Onboarding page 8 shows the map; people who had the app before see a one-time intro on the tab (`ba_map_intro`).

@@ -7,7 +7,7 @@ struct BirdAssistApp: App {
     @State private var app = AppModel()
     @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     /// One store for the whole app, so the walk tracker can save while its screen is closed.
-    static let container = try! ModelContainer(for: LifeEntry.self, SightingDay.self, ScanRecord.self, Walk.self, WalkSighting.self)
+    static let container = try! ModelContainer(for: LifeEntry.self, SightingDay.self, ScanRecord.self, Walk.self, WalkSighting.self, MapSighting.self)
 
     var body: some Scene {
         WindowGroup {
@@ -42,7 +42,8 @@ struct BirdCommands: Commands {
         CommandMenu("Birds") {
             Button("Home") { app.fromMenu { app.tab = .home } }.keyboardShortcut("1")
             Button("Sound ID") { app.fromMenu { app.tab = .sound } }.keyboardShortcut("2")
-            Button("Life List") { app.fromMenu { app.tab = .list } }.keyboardShortcut("3")
+            Button("Bird Map") { app.fromMenu { app.tab = .map } }.keyboardShortcut("3")
+            Button("Life List") { app.fromMenu { app.tab = .list } }.keyboardShortcut("4")
             Divider()
             Button(WalkTracker.shared.active ? "Open Bird Walk" : "Start a Bird Walk") { app.fromMenu { app.showWalk = true } }
                 .keyboardShortcut("w", modifiers: [.command, .shift])
@@ -84,7 +85,7 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
     }
 }
 
-enum AppTab: Hashable { case home, photo, sound, list }
+enum AppTab: Hashable { case home, photo, sound, map, list }
 
 /// What the whole app shares: the selected tab, and the photo being identified.
 @Observable final class AppModel {
@@ -103,6 +104,7 @@ enum AppTab: Hashable { case home, photo, sound, list }
     var showWalk = false              // the walk sheet: start, live walk, trip card
     var showWalks = false             // the folder of past walks
     var walkSummary: Walk?            // a trip card opened on its own (a walk ended from its notification)
+    var mapImport: URL?               // a .birdmap opened from Files, AirDrop or Messages: the Map tab shows what's in it
     var returnToWalk = false          // a scan started from the walk: back to the walk when it's done
     var showPaywall = false           // debug-only: the paywall at launch (BA_PAYWALL=1)
     var showDesign = false            // debug-only design board (BA_DESIGN=1)
