@@ -65,7 +65,7 @@ struct SightingCard: View {
                         .font(.system(size: 13)).foregroundStyle(Color.baMuted)
                     if let place = s.place {
                         Label(place, systemImage: "mappin").font(.system(size: 13)).foregroundStyle(Color.baMuted).lineLimit(1)
-                            .labelStyle(TightLabel())
+                            .labelStyle(MapTightLabel())
                     }
                 }
                 Spacer(minLength: 0)
@@ -110,7 +110,7 @@ struct SightingCard: View {
 }
 
 /// Icon and text close together, for small lines.
-private struct TightLabel: LabelStyle {
+private struct MapTightLabel: LabelStyle {
     func makeBody(configuration: Configuration) -> some View {
         HStack(spacing: 4) { configuration.icon.font(.system(size: 11, weight: .semibold)); configuration.title }
     }

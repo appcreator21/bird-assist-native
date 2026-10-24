@@ -1,5 +1,6 @@
 import SwiftUI
 import PhotosUI
+import SwiftData
 import UniformTypeIdentifiers
 
 /// The Liquid Glass tab bar: Home · Photo · Sound · Map · List. Photo moves the tab bar onto itself and brings up two
