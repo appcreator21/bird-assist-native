@@ -72,7 +72,7 @@ def header(W=3840, H=1646):
 def search():
     W, H = 3840, 2560
     c = backdrop(W, H, glow_at=(0.5, 0.2)).convert("RGBA")
-    items = [("02-result.png", "PHOTO ID", "Snap it, name it"), ("10-walk.png", "BIRD WALKS", "Every bird on your walk"), ("01-home.png", "EVERY DAY", "Build your life list")]
+    items = [("02-result.png", "PHOTO ID", "Snap it, name it"), ("11-map.png", "YOUR MAP", "Every bird, mapped"), ("10-walk.png", "BIRD WALKS", "Every walk, kept")]
     ph_h = 1880
     xs = [W / 2 - 1180, W / 2, W / 2 + 1180]
     d = ImageDraw.Draw(c)
